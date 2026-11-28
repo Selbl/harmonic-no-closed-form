@@ -9,6 +9,9 @@
 \usepackage[margin=1.15in]{geometry}
 \usepackage{xcolor}
 \usepackage{etoolbox}
+\usepackage{alltt}
+\usepackage{array}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 % A little space between paragraphs inside proofs
 \AtBeginEnvironment{proof}{\setlength{\parskip}{5pt plus 2pt}}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
@@ -20,6 +23,7 @@
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
 \newtheorem{question}[theorem]{Question}
+\newtheorem*{example}{Example}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
@@ -78,6 +82,13 @@ $\psi$, and H\"older's theorem that $\Gamma$ satisfies no algebraic differential
 agreement with $H_n$ at the integers forces $f(x+1)-f(x)=1/(x+1)$ on a whole half-line. The proof, including Hardy's and
 H\"older's theorems, is formalized in Lean and depends only on Lean's standard axioms (Section~\ref{sec:lean}).
 
+\begin{example}
+LE functions can come extremely close to $H_n$. The asymptotic expansion of $\psi$ gives
+$f(x)=\log x+\gamma+\frac1{2x}-\frac1{12x^2}$ with $H_n-f(n)=\frac1{120n^4}+O(n^{-6})$, and further terms of the
+expansion make the error smaller still. Theorem~\ref{thm:main} says that no LE function, however complicated, makes the
+error vanish at all large integers.
+\end{example}
+
 \subsection*{Extensions}
 The same argument works in any Hardy field $K$ that contains $\log x$, is closed under $x\mapsto x\pm1$ and consists of
 differentially algebraic germs (Theorem~\ref{thm:hardyfield}); this includes Boshernitzan's class $E$, which contains, for
@@ -114,9 +125,33 @@ the zeros of the logarithm arguments.
 These results leave open the main remaining case: a formula with $\sin$, $\cos$, $\exp$ and $\log$ that is correct only at
 the integers and whose angles are thin. We discuss it in Section~\ref{sec:open}.
 
+\subsection*{Summary of results}
+Table~\ref{tab:results} lists the main results, the formulas each one covers, and how much of it is checked in Lean.
+
+\begin{table}[ht]
+\small
+\caption{The main results. ``Fails'' means $f(n)\neq H_n$ (or $f(n)$ is undefined) for infinitely many $n$. ``Full''
+means formalized in Lean with no hypotheses beyond Lean's standard axioms; ``conditional'' means the deep inputs are
+explicit hypotheses of the Lean statement (Section~\ref{sec:lean}).}\label{tab:results}
+\begin{tabular}{@{}L{2.3cm}L{5.4cm}L{3.4cm}L{2.6cm}@{}}
+\toprule
+Result & Formulas covered & Conclusion & Lean\\
+\midrule
+Thm.~\ref{thm:main} & $x$, real constants, $+,-,\times,\div$, real roots, $\exp$, $\log$ & fails & full\\
+Thm.~\ref{thm:hardyfield}, Cor.~\ref{cor:E} & Hardy fields of DA germs; Boshernitzan's class $E$ & fails & not formalized\\
+Thm.~\ref{thm:A} & LE formulas with finitely valued sub-formulas (signs, digits) & fails & full\\
+Thm.~\ref{thm:arctan} & LE with $\arctan(\tan x)$ at large arguments & a formula for $H_n$ with 205 symbols & full\\
+Prop.~\ref{prop:integer-term} & integer operations $+,\times,\lfloor\cdot/\cdot\rfloor,\bmod,x^y$ & an exact term with 159 symbols & checked numerically\\
+Thm.~\ref{thm:D}, Cor.~\ref{cor:sin2n} & LE with $\sin$, $\cos$ of spread angles, e.g.\ $\sin n$, $\sin(2^nc)$ & fails & conditional\\
+Thm.~\ref{thm:C} & real formulas with logarithms of depth one, $\exp$, $\sin$, $\cos$ & at most $2^s$ teeth of a sawtooth & full\\
+Thm.~\ref{thm:E} & real formulas with $r$ logarithms, any nesting & at most $2^r$ analytic pieces; no sawtooth & conditional; depth one full\\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection*{Related work}
-All ingredients of Theorem~\ref{thm:main} are classical: Hardy~\cite{Hardy12}, H\"older~\cite{Holder} and
-Boshernitzan~\cite{Bosh81,Bosh82,Bosh84}. Boshernitzan's work is particularly close. His~\cite[Cor.~3.9]{Bosh84} contains
+All ingredients of Theorem~\ref{thm:main} are classical: H\"older (1887)~\cite{Holder}, Hardy (1912)~\cite{Hardy12}
+and Boshernitzan (1981--1984)~\cite{Bosh81,Bosh82,Bosh84}. Boshernitzan's work is particularly close. His~\cite[Cor.~3.9]{Bosh84} contains
 the argument of Steps~3 and~4 of our proof (two solutions of a difference equation differ by a periodic function, which
 has a limit only if it is constant), and~\cite[Ex.~3.12]{Bosh84} shows $\psi'\notin E$, so that $\psi\notin E$ is already in
 print. The step we did not find in the literature is the first: agreement with $H_n$ at the integers only forces the
@@ -134,7 +169,8 @@ $\sin$ and $\cos$ receive only bounded arguments already follows from o-minimali
 proof and explicit integer terms with their sizes.
 
 \subsection*{Organization}
-Section~\ref{sec:setting} fixes definitions and classical facts. Section~\ref{sec:main} proves Theorem~\ref{thm:main} and
+Section~\ref{sec:setting} fixes definitions and classical facts, and Table~\ref{tab:notation} there collects the
+notation of the whole paper. Section~\ref{sec:main} proves Theorem~\ref{thm:main} and
 its Hardy-field version. Sections~\ref{sec:A}--\ref{sec:sawtooth} state the extensions, the sharpness results and the
 trigonometric results with proof ideas; full proofs are in Appendices~\ref{app:A}--\ref{app:sawtooth}.
 Section~\ref{sec:lean} describes the Lean formalization and Section~\ref{sec:open} lists open problems.
@@ -154,6 +190,12 @@ $u\ge0$. An \emph{LE function} is the value of an LE formula that is defined on 
 This is the class formalized in \lean{LEFormula.lean}. It is contained in Hardy's class $L$~\cite{Hardy12,HardyOrders},
 which also allows arbitrary real algebraic functions; Theorem~\ref{thm:main} holds for all of $L$ by
 Corollary~\ref{cor:E}, since $L\subset E$~\cite[Thm.~6.1(5)]{Bosh81}.
+
+\begin{example}
+The functions $x^{\sqrt2}=\exp(\sqrt2\log x)$, $x^x=\exp(x\log x)$, $\log\log x$ and $e^{e^x}/(1+\sqrt[3]{x})$ are LE.
+The function $\sin x$ is not, because it changes sign on every half-line, which LE functions cannot do by \ref{F1} below.
+Theorem~\ref{thm:main} shows in particular that $\psi$ is not LE, since $\psi(n+1)+\gamma=H_n$.
+\end{example}
 
 \begin{definition}
 A \emph{Hardy field} is a field of germs of $C^1$ functions that is closed under differentiation. A function $y$ is
@@ -182,10 +224,36 @@ The Lean development uses two names that follow its file structure: \textup{(F4a
 $\psi(x+1)-\log x\to0$, proved from the log-convexity of $\Gamma$ via $\log x\le\psi(x+1)\le\log(x+1)$; and \textup{(F4b)}
 is \ref{F4} near $+\infty$, that $\psi$ is not DA there, proved by a shift-operator argument (Appendix~\ref{app:lean}).
 
+\begin{table}[ht]
+\small
+\caption{Notation, and where it is defined.}\label{tab:notation}
+\begin{tabular}{@{}L{3.6cm}L{7.6cm}l@{}}
+\toprule
+Symbol or term & Meaning & Where\\
+\midrule
+$H_n$, $\gamma$, $\psi$ & harmonic number, Euler's constant, digamma function $\Gamma'/\Gamma$ & \S\ref{sec:intro}, \ref{F5}\\
+germ & function up to agreement on a half-line $(b,\infty)$ & \S\ref{sec:setting}\\
+LE formula, LE function & built from $x$, real constants, field operations, real roots, $\exp$, $\log$ & Def.~\ref{def:LE}\\
+Hardy field; DA & field of germs closed under $d/dx$; satisfies an algebraic differential equation & \S\ref{sec:setting}\\
+\ref{F1}--\ref{F5}, (F4a), (F4b) & the classical facts used in all proofs & \S\ref{sec:setting}\\
+$E$ & Boshernitzan's class of germs & \S\ref{sec:E}\\
+$\mathrm{hole}_i$ & placeholder for a finitely valued sub-formula & \S\ref{sec:A}\\
+$\saw{x}$ & sawtooth $x-\operatorname{round}(x)=\frac1\pi\arctan(\tan\pi x)$ & \S\ref{sec:sharp}\\
+$\stir{n+1}{2}$ & unsigned Stirling number of the first kind, $=n!\,H_n$ & \eqref{eq:stirling}\\
+outermost angles $a_j$; $y_n$; $\Omega$ & arguments of the outer $\sin,\cos$; their sines and cosines; the cluster points of $(y_n)$ & \S\ref{sec:D}\\
+$\R_{\exp}$, $\R_{\mathrm{an},\exp}$, $\RGexp$ & o-minimal expansions of the real field & \S\ref{sec:D}, Rem.~\ref{rem:C}\\
+depth-one formula; type & $\Phi(x,\log g_1,\dots,\log g_r)$; vector of zero orders of the $g_i$ & Def.~\ref{def:R1}\\
+$r$, $s$ & number of distinct logarithms; number of nonzero types & Thms.~\ref{thm:C}, \ref{thm:E}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \section{The main theorem}\label{sec:main}
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
-Suppose $f$ is LE and $f(n)=H_n$ for every integer $n\ge N$. Let $\varphi(x)=\psi(x+1)+\gamma$.
+Suppose $f$ is LE and $f(n)=H_n$ for every integer $n\ge N$. Let $\varphi(x)=\psi(x+1)+\gamma$. The plan: Steps~1
+and~2 turn agreement at the integers into the functional equation $f(x+1)-f(x)=1/(x+1)$ on a half-line, Steps~3 and~4
+show that $f$ then differs from $\varphi$ by a constant, and Step~5 contradicts H\"older's theorem.
 
 \emph{Step 1 (shift).} Let $g(x)=f(x+1)-f(x)-1/(x+1)$. By \ref{F2}, $g$ is LE.
 
@@ -411,6 +479,12 @@ defined. Let $\Omega$ be the set of \emph{cluster points} of the sequence $(y_n)
 subsequences; a value taken infinitely often belongs to $\Omega$. Each $y_n$ lies on the torus $(S^1)^k$, so by default
 $S=(S^1)^k$ and $d=k$ in the theorem below.
 
+\begin{example}
+For $f(x)=x+\sin x\cdot\exp\bigl(\cos(\sqrt2\,x+\sin x)\bigr)$ the outermost occurrences are $\sin x$ and
+$\cos(\sqrt2\,x+\sin x)$; the inner $\sin x$ is not outermost. So $k=2$, $a_1=x$, $a_2=\sqrt2\,x+\sin x$, and
+$f(n)=E(n,y_n)$ with $E(x,y)=x+y_1e^{y_4}$ and $y_n=(\sin a_1,\cos a_1,\sin a_2,\cos a_2)(n)$.
+\end{example}
+
 \begin{theorem}\label{thm:D}
 Let $\mathcal M$ be an o-minimal expansion of the real field in which $\psi$ on $(0,\infty)$ is definable. Let $E(x,y)$ be
 $\mathcal M$-definable and assume
@@ -611,6 +685,20 @@ Appendix~\ref{app:lean}) and Proposition~\ref{prop:rational} are formalized in L
 \lean{lake build} followed by \lean{lake env lean proofs/Axioms.lean} confirms this for all sixteen main theorems. The
 development has about 6,100 lines.
 
+For readers who do not use Lean, here is the formal statement of Theorem~\ref{thm:main}, from \lean{Theorem1.lean}:
+\begin{alltt}\small
+theorem harmonic_no_LE_closed_form' (e : Formula) (hdef : e.DefinedNearTop) :
+    \(\neg\) \(\exists\) N : \(\mathbb{N}\), \(\forall\) n : \(\mathbb{N}\), N \(\le\) n \(\to\) e.eval (n : \(\mathbb{R}\)) = some (harmonic n : \(\mathbb{R}\))
+\end{alltt}
+Here \lean{Formula} is the type of LE formulas defined in \lean{LEFormula.lean}, with one constructor for each of $x$, a
+real constant, $u+v$, $u\cdot v$, $-u$, $1/u$, $\exp u$, $\log u$ and $\sqrt[m]u$. The value \lean{e.eval x} is
+\lean{some v} if the formula is defined at $x$ with value $v$, and \lean{none} otherwise; this is how partial
+definedness is handled. \lean{e.DefinedNearTop} says that $e$ is defined on some $[a,\infty)$, and \lean{harmonic n} is
+Mathlib's $H_n$, a rational number, viewed as a real number. So the statement says that there is no $N$ such that $e$ is
+defined with value $H_n$ at every integer $n\ge N$, which is Theorem~\ref{thm:main}. A Lean proof without
+\texttt{sorry} is complete, and \texttt{\#print axioms} lists the logical axioms it rests on; the three listed above are
+the standard ones that Mathlib uses throughout.
+
 Theorems~\ref{thm:D} and~\ref{thm:E} are formalized in conditional form: their combinatorial and topological parts are
 proved, and the deep inputs are explicit hypotheses of the Lean statements, not axioms.
 \begin{itemize}[leftmargin=*]
@@ -737,14 +825,14 @@ $[T,\infty)$.
 \end{lemma}
 
 \begin{proof}
-Take $T\ge0$. Applying $\psi(x+1)=\psi(x)+1/x$ $p$ times shows that $q(t)=e(t)-\psi(t+1)$ satisfies $q(t+p)=q(t)$.
+\emph{Step 1 (a periodic difference).} Take $T\ge0$. Applying $\psi(x+1)=\psi(x)+1/x$ $p$ times shows that $q(t)=e(t)-\psi(t+1)$ satisfies $q(t+p)=q(t)$.
 
-\emph{$q$ is constant.} Suppose $q(x)<q(y)$ with $x,y\ge T$; let $c$ be the midpoint of $q(x)$ and $q(y)$, and $\delta=(q(y)-q(x))/2$. The LE
+\emph{Step 2 ($q$ is constant).} Suppose $q(x)<q(y)$ with $x,y\ge T$; let $c$ be the midpoint of $q(x)$ and $q(y)$, and $\delta=(q(y)-q(x))/2$. The LE
 formula $h(t)=e(t)-\log t-c$ is defined on a half-line, and by \textup{(F4a)} $|\psi(t+1)-\log t|<\delta$ for large $t$.
 Then $h(x+kp)<0<h(y+kp)$ for all large $k$, so $h$ takes both signs arbitrarily far out, contradicting \ref{F1}. Hence
 $q\equiv C$.
 
-\emph{Contradiction.} Now $\psi(t)=e(t-1)-C$ on a half-line, and $\psi$ would be DA by \ref{F3}, contradicting \textup{(F4b)}.
+\emph{Step 3 (contradiction).} Now $\psi(t)=e(t-1)-C$ on a half-line, and $\psi$ would be DA by \ref{F3}, contradicting \textup{(F4b)}.
 \end{proof}
 
 \begin{lemma}[finite-branch lemma]\label{lem:branch}
@@ -752,16 +840,16 @@ There are no finitely many LE formulas $E_1,\dots,E_m$ and $N$ with $H_n\in\{E_1
 \end{lemma}
 
 \begin{proof}
-Choose $k(n)$ with $E_{k(n)}(n)=H_n$. By Lemma~\ref{lem:dichotomy}, an eventually undefined $E_i$ is chosen only finitely
+\emph{Step 1 (a choice at each $n$).} Choose $k(n)$ with $E_{k(n)}(n)=H_n$. By Lemma~\ref{lem:dichotomy}, an eventually undefined $E_i$ is chosen only finitely
 often.
 
-\emph{Good steps.} For each pair $(i,j)$ the LE formula $D_{ij}(t)=E_j(t+1)-E_i(t)-1/(t+1)$ vanishes at $n$ whenever $k(n)=i$ and
+\emph{Step 2 (good transitions).} For each pair $(i,j)$ the LE formula $D_{ij}(t)=E_j(t+1)-E_i(t)-1/(t+1)$ vanishes at $n$ whenever $k(n)=i$ and
 $k(n+1)=j$. By Lemma~\ref{lem:dichotomy} and \ref{F1}, $D_{ij}$ is eventually undefined, eventually $0$, or eventually
 nonzero; in the first and last cases the step $i\to j$ occurs only finitely often. Call $(i,j)$ \emph{good} if $D_{ij}=0$
-on a half-line. For $n\ge M$ every step is good.
+on a half-line. For $n\ge M$ every transition $k(n)\to k(n+1)$ is good.
 
-\emph{Pigeonhole.} By pigeonhole, $k(n_1)=k(n_1+p)=k_0$ for some $n_1\ge M$ and $p\ge1$.
-Chaining the $p$ good steps for real $t$ beyond a common bound $T$ gives
+\emph{Step 3 (pigeonhole).} By pigeonhole, $k(n_1)=k(n_1+p)=k_0$ for some $n_1\ge M$ and $p\ge1$.
+Chaining the $p$ good transitions for real $t$ beyond a common bound $T$ gives
 $E_{k_0}(t+p)=E_{k_0}(t)+\sum_{i=1}^p\frac1{t+i}$ on $[T,\infty)$, contradicting Lemma~\ref{lem:period}.
 \end{proof}
 
@@ -774,31 +862,31 @@ $\varepsilon(n)=(G_1(n),\dots,G_r(n))$ for large $n$. Lemma~\ref{lem:branch} app
 \section{Proofs for Section~\ref{sec:sharp}}\label{app:sharp}
 
 \begin{proof}[Proof of Theorem~\ref{thm:arctan}]
-(1) \emph{The $n!$ digit.} By the binomial theorem $(T+1)^M=\sum_k\binom Mk T^k$, and for $k\le n$,
+\emph{Step 1 (the $n!$ digit).} By the binomial theorem $(T+1)^M=\sum_k\binom Mk T^k$, and for $k\le n$,
 $\binom Mk\le M^k/k!\le T/(4^n k!)<T/2$. So the fractional part of $(T+1)^M/T^{n+1}$ is $(C+\delta)/T$ with
 $C=\binom Mn$ and $0<\delta<1$. It is below $\tfrac12$, so $G=T/(C+\delta)$.
 
-(2) \emph{Rounding.} Since $T=4^nM^n$, $T/C$ lies in $[4^nn!,\,4^nn!(1+n^2/M))$, and $M=2^{4n^2-2}$ is far larger than
+\emph{Step 2 (rounding).} Since $T=4^nM^n$, $T/C$ lies in $[4^nn!,\,4^nn!(1+n^2/M))$, and $M=2^{4n^2-2}$ is far larger than
 $4^nn!\,n^2$. With the small correction from $\delta$ this gives $|G-4^nn!|<\tfrac12$, so $F=4^nn!$.
 
-(3) \emph{Binomial read.} The digits of $(T_2+1)^{B+n}$ in base $T_2$ below position $n$ are tiny, so
+\emph{Step 3 (binomial read).} The digits of $(T_2+1)^{B+n}$ in base $T_2$ below position $n$ are tiny, so
 $\saw A\in(0,\tfrac12)$ and $Y=\operatorname{round}(A)\equiv\binom{B+n}n\pmod{T_2}$.
 
-(4) \emph{Stirling digit.} By~\eqref{eq:stirling}, $n!\binom{B+n}{n}=n!+\stir{n+1}{2}B+QB^2$ with $Q\in\Z$. Hence
+\emph{Step 4 (Stirling digit).} By~\eqref{eq:stirling}, $n!\binom{B+n}{n}=n!+\stir{n+1}{2}B+QB^2$ with $Q\in\Z$. Hence
 $F(Y-1)/B^2=4^n\stir{n+1}2/B+(\text{integer})$, where the integer part includes $F\,T_2(\cdots)/B^2$, an integer because
 $6n^3+2n\ge8n^2$. Since $0<4^n\stir{n+1}2/B<\tfrac12$, the last sawtooth returns $4^n\stir{n+1}{2}/B$, and multiplying by
 $B/F$ gives $\stir{n+1}2/n!=H_n$.
 
-(5) \emph{The arctan form.} No argument is a half-integer, and $\arctan\tan(\pi x)=\pi\saw x$.
+\emph{Step 5 (the arctan form).} No argument is a half-integer, and $\arctan\tan(\pi x)=\pi\saw x$.
 \end{proof}
 
 \begin{proof}[Proof of Proposition~\ref{prop:integer-term}]
-\emph{The binomial digit.} $G=\sum_{j\le n}\binom uj2^{uj}=2^{un}(C+\delta)$ with $C=\binom{2^{n^2}+n}{n}$ and
+\emph{Step 1 (the binomial digit).} $G=\sum_{j\le n}\binom uj2^{uj}=2^{un}(C+\delta)$ with $C=\binom{2^{n^2}+n}{n}$ and
 $0<\delta<1$, because $\binom uj<2^u$.
 
-\emph{The factorial.} With $B=2^{n^2}$ we have $n!\,C=(B+1)\cdots(B+n)>B^n$ and $B^n/(C+\delta)>n!-1$, so $F=n!$.
+\emph{Step 2 (the factorial).} With $B=2^{n^2}$ we have $n!\,C=(B+1)\cdots(B+n)>B^n$ and $B^n/(C+\delta)>n!-1$, so $F=n!$.
 
-\emph{The Stirling digit.} Then
+\emph{Step 3 (the Stirling digit).} Then
 $\lfloor FG/2^{un}\rfloor=(B+1)\cdots(B+n)+k$ with $0\le k<n!$, and by~\eqref{eq:stirling} the base-$B$ digit in position
 one is $\stir{n+1}2$, since $n!+k<B$ and $\stir{n+1}2<B$.
 \end{proof}
@@ -808,18 +896,18 @@ one is $\stir{n+1}2$, since $n!+k<B$ and $\stir{n+1}2<B$.
 \begin{proof}[Proof of Theorem~\ref{thm:D}]
 Put $\Delta(x,y)=E(x,y)-\psi(x+1)-\gamma$, which is definable; $E(n,y_n)=H_n$ means $\Delta(n,y_n)=0$.
 
-(1) For each $y$ the zero set $Z_y=\{x>0:\Delta(x,y)=0\}$ is a finite union of points and intervals, and by ($\star$) it
+\emph{Step 1 (each zero set is bounded).} For each $y$ the zero set $Z_y=\{x>0:\Delta(x,y)=0\}$ is a finite union of points and intervals, and by ($\star$) it
 contains no half-line, so $X(y)=\sup(Z_y\cup\{0\})<\infty$.
 
-(2) $X$ is definable. The set of points of $S$ where $X|_S$ is discontinuous, together with the frontier of $S$, is a
+\emph{Step 2 (the bound is continuous off a small set).} $X$ is definable. The set of points of $S$ where $X|_S$ is discontinuous, together with the frontier of $S$, is a
 definable set $B$ of dimension $<d$~\cite[Ch.~4]{vdDries}.
 
-(3) By hypothesis there is $y^*\in\Omega\setminus B$. Since $\Omega\subset\overline S$ and $y^*\notin\partial S$, we have
+\emph{Step 3 (a good cluster point).} By hypothesis there is $y^*\in\Omega\setminus B$. Since $\Omega\subset\overline S$ and $y^*\notin\partial S$, we have
 $y^*\in S$, and $X|_S$ is continuous at $y^*$, so $X\le M$ on $U\cap S$ for an open $U\ni y^*$.
 
-(4) $y_n\in U\cap S$ for infinitely many $n>M$, and for those $n$, $n\notin Z_{y_n}$.
+\emph{Step 4 (conclusion).} $y_n\in U\cap S$ for infinitely many $n>M$, and for those $n$, $n\notin Z_{y_n}$.
 
-For the special cases: definable sets of dimension $e$ have Hausdorff dimension $\le e$, and definable sets of dimension
+\emph{Step 5 (the special cases).} Definable sets of dimension $e$ have Hausdorff dimension $\le e$, and definable sets of dimension
 $0$ are finite.
 \end{proof}
 
@@ -844,9 +932,9 @@ For $c\theta^n$ use Koksma's metric theorem~\cite[Ch.~1, \S4]{KN74} and the same
 \begin{proof}[Proof of Corollary~\ref{cor:sin2n}]
 Let $\Omega$ be the cluster set of $z_n=e^{i2^nc}$ on the unit circle; it is closed and invariant under $z\mapsto z^2$.
 
-\emph{$\Omega$ infinite.} Theorem~\ref{thm:D} applies with $d=1$.
+\emph{Case 1 ($\Omega$ infinite).} Theorem~\ref{thm:D} applies with $d=1$.
 
-\emph{$\Omega$ finite.} Let $\delta$ be the least distance
+\emph{Case 2 ($\Omega$ finite).} Let $\delta$ be the least distance
 between its points ($\delta=1$ if $|\Omega|=1$) and take $\varepsilon<\min(\delta/4,1/4)$. Eventually
 $z_n=p_ne^{2\pi ie_n}$ with $p_n\in\Omega$ and $|e_n|<\varepsilon$; squaring gives $p_{n+1}=p_n^2$ and $e_{n+1}=2e_n$, so
 $e_n=0$ eventually, and $z_n$ eventually lies in the finite set $\Omega$. Then Theorem~\ref{thm:A} applies.
@@ -900,12 +988,12 @@ irrational direction, are Question~\ref{q:several}.
 \section{Proofs for Section~\ref{sec:sawtooth}}\label{app:sawtooth}
 
 \begin{proof}[Proof of Theorem~\ref{thm:C}]
-\emph{Crossing one point.} Let $p\in P$ have type $(o_1,\dots,o_r)$. Write $g_i(z)=(z-p)^{o_i}k_i(z)$ with $k_i>0$ on the
+\emph{Step 1 (crossing one point).} Let $p\in P$ have type $(o_1,\dots,o_r)$. Write $g_i(z)=(z-p)^{o_i}k_i(z)$ with $k_i>0$ on the
 real line near $p$. Continue $\log g_i$ from the left of $p$ to the right of $p$ along a small half-circle, passing above
 ($\varepsilon=1$) or below ($\varepsilon=-1$). Then $\arg(z-p)$ changes by $-\varepsilon\pi$, so on the right the
 continued branch equals the real $\log g_i$ minus $i\pi\varepsilon o_i$.
 
-\emph{Cancelling block.} Suppose that for some choice of signs $\varepsilon_p$ on a block $p_{a+1},\dots,p_b$ of
+\emph{Step 2 (a cancelling block).} Suppose that for some choice of signs $\varepsilon_p$ on a block $p_{a+1},\dots,p_b$ of
 consecutive points, $\sum_p\varepsilon_p\,\operatorname{ord}_p g_i=0$ for every $i$. Continue each $\log g_i$ from the
 piece left of the block, passing each point on its chosen side. In a thin neighbourhood of the real segment the
 continuations are holomorphic, and on the piece right of the block they equal the real logarithms again. The continued
@@ -913,7 +1001,7 @@ $\Phi$ is holomorphic there, apart from a closed countable set coming from divis
 disconnect the neighbourhood, and it avoids the real line. So by the identity theorem $T$ on the right piece is the
 analytic continuation of $T$ on the left piece.
 
-\emph{Pigeonhole.} First, $Q\subset P$: $T$ is real-analytic on $J\setminus P$, so the two holomorphic functions
+\emph{Step 3 (pigeonhole).} First, $Q\subset P$: $T$ is real-analytic on $J\setminus P$, so the two holomorphic functions
 meeting at a point of $Q\setminus P$ would coincide. Let $S_j$ be the set of nonzero types that occur an odd number of times among the first $j$ points. If
 there are at least $2^s$ cut points, then two of the sets $S_j$ attached to different pieces coincide, say $S_a=S_b$.
 Pass each next point above if its type is not in the current set and below if it is. Then the signed sum over the block
