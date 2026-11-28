@@ -105,7 +105,7 @@ $\saw{x}=x-\operatorname{round}(x)=\frac1\pi\arctan(\tan\pi x)$, Theorem~\ref{th
 \]
 in which $B=16^{n^2}$ and $F,Y$ are themselves short sawtooth expressions; written out, it has 205 symbols and is
 proved correct in Lean for every $n\ge1$. Over integer operations we give an exact term with 159 symbols
-(Proposition~\ref{prop:integer-term}).
+(Proposition~\ref{prop:integer-term}), also proved in Lean.
 
 \subsection*{Trigonometric formulas}
 Between these two results lie formulas that use $\sin$ and $\cos$ but no inverse trigonometric function. Write such a
@@ -140,8 +140,9 @@ Result & Formulas covered & Conclusion & Lean\\
 Thm.~\ref{thm:main} & $x$, real constants, $+,-,\times,\div$, real roots, $\exp$, $\log$ & fails & full\\
 Thm.~\ref{thm:hardyfield}, Cor.~\ref{cor:E} & Hardy fields of DA germs; Boshernitzan's class $E$ & fails & not formalized\\
 Thm.~\ref{thm:A} & LE formulas with finitely valued sub-formulas (signs, digits) & fails & full\\
+Rem.~\ref{rem:A} & the same, for $n!$ in place of $H_n$; LE functions in the holes & fails & full\\
 Thm.~\ref{thm:arctan} & LE with $\arctan(\tan x)$ at large arguments & a formula for $H_n$ with 205 symbols & full\\
-Prop.~\ref{prop:integer-term} & integer operations $+,\times,\lfloor\cdot/\cdot\rfloor,\bmod,x^y$ & an exact term with 159 symbols & checked numerically\\
+Prop.~\ref{prop:integer-term} & integer operations $+,\times,\lfloor\cdot/\cdot\rfloor,\bmod,x^y$ & an exact term with 159 symbols & full\\
 Thm.~\ref{thm:D}, Cor.~\ref{cor:sin2n} & LE with $\sin$, $\cos$ of spread angles, e.g.\ $\sin n$, $\sin(2^nc)$ & fails & conditional\\
 Thm.~\ref{thm:C} & real formulas with logarithms of depth one, $\exp$, $\sin$, $\cos$ & at most $2^s$ teeth of a sawtooth & full\\
 Thm.~\ref{thm:E} & real formulas with $r$ logarithms, any nesting & at most $2^r$ analytic pieces; no sawtooth & conditional; depth one full\\
@@ -373,15 +374,16 @@ rule out.
 
 \begin{remark}\label{rem:A}
 (1) The same proof works if each $G_i(n)$ is one of finitely many LE functions of $n$, for example $\cos(\pi n)e^n$:
-substitute those formulas instead of constants. This variant is not in the Lean file.
-(2) The same proof works for $n!$ in place of $H_n$ (paper proof only, not in the Lean files). The step equation
-becomes $E_j(t+1)=(t+1)E_i(t)$, and Step~2 of Lemma~\ref{lem:branch} goes through unchanged, so the pigeonhole gives
-$E(t+p)=(t+1)\cdots(t+p)E(t)$ on a half-line for one of the LE formulas $E$. Since $E(n)=n!>0$ for infinitely many $n$,
-\ref{F1} makes $E$ eventually positive, so $q(t)=\log E(t)-\log\Gamma(t+1)$ is $p$-periodic. By Stirling's formula
-$\log\Gamma(t+1)=t\log t-t+\tfrac12\log(2\pi t)+o(1)$, and the midpoint argument of Step~2 of Lemma~\ref{lem:period},
-applied to the LE formula $\log E(t)-t\log t+t-\tfrac12\log(2\pi t)-c$, shows that $q$ is constant. Then $\Gamma(t+1)$
-agrees with a constant multiple of $E$ on a half-line and would be DA by \ref{F3}; so would $\psi=\Gamma'/\Gamma$,
-contradicting \textup{(F4b)}.
+substitute those formulas instead of constants (Lean: \lean{harmonic\_not\_LE\_with\_LE\_parts}).
+(2) Theorem~\ref{thm:A} holds for $n!$ in place of $H_n$, also with LE functions in the holes as in (1) (Lean:
+\lean{factorial\_not\_LE\_with\_finite\_parts}, \lean{factorial\_not\_LE\_with\_LE\_parts}). The step equation
+becomes $E_j(t+1)=(t+1)E_i(t)$, and the pigeonhole of Lemma~\ref{lem:branch} gives $E(t+p)=(t+1)\cdots(t+p)E(t)$ on a
+half-line for one LE formula $E$; formulas that are eventually $0$ are used only finitely often, since $n!\neq0$. By
+\ref{F1} we may take $E>0$, so $g=\log E$ is LE and $g(t+p)=g(t)+\sum_{i=1}^p\log(t+i)$. Its derivative $\ell=g'$ lies
+in the Hardy field of $g$ (together with $\log t$) and satisfies $\ell(t+p)=\ell(t)+\sum_{i=1}^p1/(t+i)$, which is the
+period equation of Lemma~\ref{lem:period}. Its proof goes through for $\ell$: the midpoint argument makes
+$\ell(t)-\psi(t+1)$ constant, and $\ell$, as the derivative of an LE function, is a rational function of a finite
+derivative-closed set of germs, hence DA, so $\psi$ would be DA, contradicting \textup{(F4b)}.
 \end{remark}
 
 \begin{remark}\label{rem:sealed}
@@ -459,7 +461,11 @@ Let $u=2^{n^2}+n$, $G=(2^u+1)^u\bmod 2^{u(n+1)}$ and $F=\lfloor 2^{n(n^2+u)}/G\r
 Fully inlined over $+,\times,\lfloor\cdot/\cdot\rfloor,\bmod,x^y$, this term has $159$ symbols ($25$ distinct subterms).
 \end{proposition}
 
-This term was checked by literal evaluation for $n\le3$. There is also an explicit term over the minimal basis
+The proof is elementary (Lean: \lean{IntegerTerm.F\_eq\_factorial}, \lean{IntegerTerm.harmonic\_eq\_term}). Write
+$X=2^u$, $m=2^{n^2}$, so $u=m+n$. Every $\binom uk$ is $<X$, so $G=\sum_{k\le n}\binom ukX^k$. With
+$d=(m+1)\cdots(m+n)=n!\binom un$ one has $n!\,G>dX^n>m^nX^n=2^{n(n^2+u)}\ge(n!-1)G$, which gives $F=n!$. Then
+$FG=dX^n+n!\sum_{k<n}\binom ukX^k$ with the second term $<n!X^n$, and $d=n!+A(n)m+m^2Q$ with $A(n)=n!H_n<m$, so
+$\lfloor FG/(X^nm)\rfloor\equiv A(n)\pmod m$. There is also an explicit term over the minimal basis
 $\{x+y,\ x\bmod y,\ 2^x\}$ of~\cite{PSS}, with $85$ distinct subterms (Appendix~\ref{app:search}). The term of
 Proposition~\ref{prop:integer-term} needs $x\bmod y$ only with $y$ a power of $2$, plus one remainder by a number that is
 not a power of $2$ (the $n!$ read). So a class with $+,\times,\div$ and $2^x$ needs only binary truncation and one general
@@ -716,12 +722,19 @@ proved, and the deep inputs are explicit hypotheses of the Lean statements, not 
   mirror involution; Step~0 (countably many singular points) and continuation along paths are fields of the structure,
   that is, hypotheses. Mathlib has no analytic continuation along arbitrary paths, so continuation of a general formula
   of log depth $\ge2$ is not formalized.
+\item \lean{TheoremDLinear.lean} proves Corollary~\ref{cor:D}(i) for one linear angle, $\sin(n\beta+\gamma)$ and
+  $\cos(n\beta+\gamma)$ for every real $\beta,\gamma$ (for example $\sin n$), under the same hypotheses (O1), (O2) as
+  Corollary~\ref{cor:sin2n}: if $\beta/2\pi$ is rational the holes are finitely valued and Theorem~\ref{thm:A} applies,
+  otherwise the cluster set is infinite and the $d=1$ form of Theorem~\ref{thm:D} applies.
 \item \lean{TheoremE1.lean} proves the depth-one case of Theorem~\ref{thm:E} with the bound $2^r$ unconditionally, on top of
   \lean{TheoremC.lean}, with no assumption on the orders of zeros.
 \end{itemize}
-Not formalized: Theorem~\ref{thm:hardyfield}, Corollary~\ref{cor:E}, Remark~\ref{rem:A}(1) and~(2), the Gabrielov step of
-Corollary~\ref{cor:C}, Corollary~\ref{cor:D}(i), (ii), (iv), the second proof in Remark~\ref{rem:second}, and
-Proposition~\ref{prop:integer-term} (checked numerically only).
+Not formalized: Theorem~\ref{thm:hardyfield}, Corollary~\ref{cor:E}, the Gabrielov step of
+Corollary~\ref{cor:C}, Corollary~\ref{cor:D}(i) beyond one linear angle (several or polynomial angles need Weyl
+equidistribution), Corollary~\ref{cor:D}(ii), (iv) (equidistribution), the second proof in Remark~\ref{rem:second}, and
+the deep inputs named above: (O1) and (O2) (o-minimality of $\RGexp$, absent from Mathlib) and analytic continuation
+along paths for Theorem~\ref{thm:E} at log depth $\ge2$. \lean{TheoremAPlus.lean} adds Remark~\ref{rem:A}(1) and~(2), and
+\lean{IntegerTerm.lean} proves Proposition~\ref{prop:integer-term} for every $n\ge1$.
 
 The file names follow an earlier numbering: \lean{Theorem1}, \lean{TheoremA}, \lean{TheoremC}, \lean{TheoremD} and
 \lean{TheoremE} correspond to Theorems~\ref{thm:main}, \ref{thm:A}, \ref{thm:C}, \ref{thm:D} and~\ref{thm:E}. Appendix~\ref{app:lean}
@@ -791,8 +804,8 @@ Over exact integer operations, Proposition~\ref{prop:integer-term} gives $159$ s
 \end{question}
 
 \begin{question}[$n!$]
-Do Theorems~\ref{thm:A} and~\ref{thm:D} hold for $n!$ in place of $H_n$? Theorem~\ref{thm:main} does
-(Remark~\ref{rem:nfact}); for Theorem~\ref{thm:A}, see Remark~\ref{rem:A}(2).
+Does Theorem~\ref{thm:D} hold for $n!$ in place of $H_n$? Theorems~\ref{thm:main} (Remark~\ref{rem:nfact})
+and~\ref{thm:A} (Remark~\ref{rem:A}(2)) do.
 \end{question}
 
 Any interpolating formula must also reproduce the arithmetic of $H_n$: for $n\ge2$, every prime $p\in(n/2,n]$ divides the
@@ -1125,6 +1138,9 @@ File & Content & Lines\\
 \lean{HarmonicArctan.lean} & Theorem~\ref{thm:arctan} (\lean{formula\_eq\_harmonic}) & 545\\
 \lean{TheoremC.lean} & Theorem~\ref{thm:C}: abstract form (\lean{theoremC}, \lean{no\_sawtooth}) and formula form (\lean{no\_sawtooth\_formula}); imports only Mathlib & 969\\
 \lean{TheoremD.lean} & Theorem~\ref{thm:D} given (O1), (O2): \lean{theoremD}, \lean{theoremD\_finite}, \lean{theoremD\_dimH}; Corollary~\ref{cor:sin2n} (\lean{harmonic\_not\_sin\_two\_pow}) & 345\\
+\lean{TheoremAPlus.lean} & Remark~\ref{rem:A}: LE functions in the holes (\lean{harmonic\_not\_LE\_with\_LE\_parts}); Theorem~\ref{thm:A} for $n!$ (\lean{factorial\_not\_LE\_with\_finite\_parts}, \lean{factorial\_not\_LE\_with\_LE\_parts}) & 453\\
+\lean{TheoremDLinear.lean} & Corollary~\ref{cor:D}(i) for one angle $n\beta+\gamma$ given (O1), (O2) (\lean{harmonic\_not\_sin\_linear}, \lean{harmonic\_not\_sin\_nat}) & 129\\
+\lean{IntegerTerm.lean} & Proposition~\ref{prop:integer-term} (\lean{F\_eq\_factorial}, \lean{harmonic\_eq\_term}) & 301\\
 \lean{TheoremECore.lean} & Theorem~\ref{thm:E}, Steps 1--4 on an abstract path system (\lean{PathSystem.theoremE}) & 260\\
 \lean{TheoremE1.lean} & Theorem~\ref{thm:E} at log depth one with bound $2^r$ (\lean{theoremE1}, \lean{no\_sawtooth\_E1}) & 417\\
 \lean{NoRational.lean} & Proposition~\ref{prop:rational} & 79\\
@@ -1170,8 +1186,8 @@ Over the minimal basis $\{x+y,\ x\bmod y,\ 2^x\}$ with constants, three derived 
 $x^2=2^{2x}\bmod(2^x+x)$~\cite[Thm.~2]{PSS}, $2xy=(x+y)^2\bmod(x^2+y^2)$ for $x\neq y$, and $x-y=(x+K)\bmod(y+K)$ under
 side conditions, together with a power trick for $(2^{2u}+1)^u$. The resulting term for the numerator $\stir{n+1}2$ and the
 denominator $n!$ of $H_n$ has $85$ distinct subterms and $35{,}551$ symbols as a tree; the final division lies outside the basis,
-which only outputs natural numbers. No modulus is ever $0$, so the convention for $x\bmod0$ does not matter. The term of Proposition~\ref{prop:integer-term} and this term
-were checked by literal evaluation for small $n$ ($n\le3$ and $n\le2$ respectively) and gadget by gadget beyond that.
+which only outputs natural numbers. No modulus is ever $0$, so the convention for $x\bmod0$ does not matter. The term of Proposition~\ref{prop:integer-term} is proved in Lean for every $n$; this term
+was checked by literal evaluation for $n\le2$ and gadget by gadget beyond that.
 
 Over $\R$ the gadgets for $x^2$, $2xy$ and $x-y$ are plain arithmetic, so this route gives no real
 formula shorter than Theorem~\ref{thm:arctan}: every $\bmod$ or $\lfloor/\rfloor$ must still become a sawtooth, and
