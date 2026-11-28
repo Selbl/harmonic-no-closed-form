@@ -11,4 +11,4 @@ require mathlib from git
 @[default_target]
 lean_lib HarmonicNoClosedForm where
   roots := #[`Harmonic, `NoRational, `LEFormula, `Skeleton, `DigammaLimit, `Hardy, `DA,
-    `Holder, `Theorem1, `TheoremA, `HarmonicArctan]
+    `Holder, `Theorem1, `TheoremA, `HarmonicArctan, `TheoremC]
