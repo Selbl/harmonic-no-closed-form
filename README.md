@@ -25,6 +25,8 @@ Let H_n = 1 + 1/2 + ⋯ + 1/n. This repository contains
 | **Theorem A′.** The same holds even if the formula may use extra sub-formulas whose values along the integers are eventually finitely many (signs, binary digits, comparisons, digit-reading trig tricks). | `HarmonicLE.TheoremA.harmonic_not_LE_with_finite_parts` | `proofs/TheoremA.lean` |
 | **Sharpness.** Allowing arctan(tan x) at large arguments gives an explicit 205-symbol formula equal to H_n for every n ≥ 1. | `HarmonicArctan.formula_eq_harmonic`, `HarmonicArctan.formula_eq_sum` | `proofs/HarmonicArctan.lean` |
 | **Theorem C.** A real formula num/den in x and log g₁(x), …, log g_r(x), where num, den and the g_i are built from x and real constants with +, −, ×, exp, sin and cos (log applied only to log-free expressions), cannot equal the sawtooth x − round(x) on more than 2^s consecutive teeth. Here s is the number of distinct vectors of zero orders of the g_i at the jump points. So no such formula is a general sawtooth gadget. An abstract form allows any entire A/B in place of num/den. | `TheoremC.no_sawtooth_formula`, `TheoremC.no_sawtooth`, `TheoremC.theoremC` | `proofs/TheoremC.lean` |
+| **Theorem D (spread angles).** Peel off the outermost sin/cos of a formula: f(n) = E(n, sin a_j(n), cos a_j(n)), with E exp–log–root. If the cluster set of the angle vector mod 2π is not contained in the formula's bad set (a definable set of lower dimension), f(n) ≠ H_n infinitely often. **Corollary:** for every real c, no exp–log–root formula in n, cos(2ⁿc), sin(2ⁿc) equals H_n for all large n. *Conditional:* the two o-minimality facts for ℝ_{𝒢,exp} (O1 `Tame1`, O2 bad-set bound) are explicit hypotheses. | `HarmonicLE.TheoremD.theoremD`, `theoremD_finite`, `theoremD_dimH`, `harmonic_not_sin_two_pow` | `proofs/TheoremD.lean` |
+| **Theorem E (any nesting depth).** A real formula with r logarithms follows at most 2^r different analytic pieces, so it is never a sawtooth. Core (Steps 1–4, the mirror-path 2-torsion count) on an abstract path system whose fields are the analytic inputs; the log-depth-one case with bound 2^r is unconditional. | `TheoremE.PathSystem.theoremE`, `TheoremE.ShiftSystem.theoremE`, `TheoremE1.theoremE1`, `TheoremE1.no_sawtooth_E1` | `proofs/TheoremECore.lean`, `proofs/TheoremE1.lean` |
 | No rational function P(n)/Q(n) equals H_n for all n ≥ 1. | `harmonic_not_rational_function` | `proofs/NoRational.lean` |
 | H_n = A(n)/n! with A(n) = n·A(n−1) + (n−1)!, and A(n) is the Stirling number [n+1, 2]. | `Hfrac_eq`, `A_eq_stirling`, `Hfrac_stirling` | `proofs/Harmonic.lean` (plain Lean, no Mathlib) |
 
@@ -62,7 +64,7 @@ lake env lean proofs/Axioms.lean
 
 Step 2 should end with `Build completed successfully` and no errors. You will see some warnings (deprecated lemma names, unused section variables, and a suggestion to use Lean's new module system). They are style warnings and do not affect the proofs. Some files also print their own `#print axioms` output while building.
 
-Step 3 should print, for each of the eight main theorems,
+Step 3 should print, for each of the sixteen main theorems,
 
 ```
 '…' depends on axioms: [propext, Classical.choice, Quot.sound]

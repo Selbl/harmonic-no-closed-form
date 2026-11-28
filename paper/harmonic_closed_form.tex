@@ -15,6 +15,10 @@
 \renewcommand{\thetheoremA}{A\ensuremath{'}}
 \newtheorem{theoremC}{Theorem}
 \renewcommand{\thetheoremC}{C}
+\newtheorem{theoremD}{Theorem}
+\renewcommand{\thetheoremD}{D}
+\newtheorem{theoremE}{Theorem}
+\renewcommand{\thetheoremE}{E}
 \newtheorem{lemma}{Lemma}
 \newtheorem{proposition}{Proposition}
 \newtheorem{corollary}{Corollary}
@@ -37,7 +41,7 @@
 a machine-checked proof, its extensions, and an explicit formula showing sharpness}
 
 \author{Stefan Elbl Droguett}
-\date{Draft of 28 November 2026}
+\date{Draft of 28 November 2026 (second version)}
 
 \begin{document}
 
@@ -52,10 +56,16 @@ $x\mapsto x\pm1$ and consists of differentially algebraic germs, in particular f
 Second, it survives the insertion of arbitrary sub-formulas that take only finitely many values along the integers
 (signs, binary digits, comparisons, and digit-reading trigonometric tricks); this version is also formalized.
 The results are sharp: allowing the single additional function $x\mapsto\arctan(\tan x)$ at large arguments gives an
-explicit formula for $H_n$ with 205 symbols, which we prove correct in Lean for all $n\ge1$. We also treat formulas
-that may use $\sin(2^n c)$ and $\cos(2^n c)$ for one constant $c$, settle most cases negatively, report exhaustive searches
-showing that no formula with at most nine symbols works in a grammar containing floor, $\arctan$ and $\sin$, and list
-open problems, chief among them whether freely nested real $\sin$, $\exp$ and $\log$ can produce a sawtooth.
+explicit formula for $H_n$ with 205 symbols, which we prove correct in Lean for all $n\ge1$. For formulas that also
+contain $\sin$ and $\cos$ we prove two further results. If the outermost trigonometric angles of the formula are spread
+out modulo $2\pi$ (their cluster set is not contained in a definable set of lower dimension), the formula is wrong for
+$H_n$ infinitely often; this covers $\sin$ and $\cos$ of polynomial arguments with any real coefficients, and
+$\sin(2^nc)$, $\cos(2^nc)$ for every single constant $c$. And a real formula with $r$ logarithms, nested to any depth,
+follows at most $2^r$ different analytic pieces on an interval, so no real formula is a sawtooth and $\arctan$ is not a
+real formula on any interval. The combinatorial cores of both results are formalized, with the analytic and o-minimal
+inputs stated as hypotheses. We also give exact integer terms for $H_n$ over Kalm\'ar-type bases, report exhaustive
+searches showing that no formula with at most nine symbols works in a grammar containing floor, $\arctan$ and $\sin$, and
+list open problems, chief among them formulas that are correct only at the integers and whose angles are thin.
 \end{abstract}
 
 \maketitle
@@ -93,11 +103,18 @@ integer, even if it differs from $\psi(x+1)+\gamma$ elsewhere.
   those are computed. Formalized in Lean.
 \item \textbf{Theorem~\ref{thm:arctan}.} Sharpness: with $\arctan(\tan x)$ added, an explicit 205-symbol formula equals
   $H_n$ for every $n\ge1$. Formalized in Lean.
-\item \textbf{Theorem~\ref{thm:sin2n}.} Partial results for formulas that may use $\sin(2^nc)$, $\cos(2^nc)$.
-  Proof sketch, independently reviewed, not formalized.
+\item \textbf{Theorem~\ref{thm:D}.} Formulas with $\sin$ and $\cos$ nested in any way, whose outermost angles are
+  spread modulo $2\pi$, are wrong for $H_n$ infinitely often. Corollaries: polynomial trigonometric arguments, one
+  Hardy-field argument of polynomial growth, and $\sin(2^nc)$ for every constant $c$ (Corollary~\ref{cor:sin2n}) are all
+  impossible. Independently reviewed; formalized with the o-minimal inputs as named hypotheses.
 \item \textbf{Theorem~\ref{thm:C}.} Real formulas built freely from $\sin,\cos,\exp,\div$ and any constants, with $\log$
   applied only to log-free expressions, cannot follow the sawtooth through more than $2^s$ teeth, where $s$ depends on the
   formula. So no such formula is a sawtooth gadget. Formalized in Lean.
+\item \textbf{Theorem~\ref{thm:E}.} The same for real formulas with logarithms nested to any depth and division anywhere:
+  at most $2^r$ analytic pieces, $r$ the number of logarithms. So no real formula is a sawtooth, and $\arctan$ is not a real
+  formula on any interval. Independently reviewed; the combinatorial core and the depth-one case are formalized.
+\item \textbf{Section~\ref{sec:kalmar}.} Exact integer terms for $H_n$: 159 symbols over $+,\times,\lfloor/\rfloor,\bmod,x^y$,
+  and an explicit term over the minimal basis $x+y$, $x\bmod y$, $2^x$.
 \item \textbf{Section~\ref{sec:search}.} Exhaustive searches for short formulas, including floor, $\arctan$ and $\sin$.
 \item \textbf{Section~\ref{sec:open}.} Open problems.
 \end{enumerate}
@@ -112,11 +129,18 @@ agreement with $H_n$ \emph{at the integers only} forces the functional equation 
 half-line. We did not find Theorem~\ref{thm:main} stated anywhere. This claim rests only on our own literature search,
 which was not exhaustive, and we would not be surprised if the statement were known to experts.
 
-We believe the following are new: the full formalization in Lean (which includes a formal proof of H\"older's theorem
-for $\psi$ and of Hardy's theorem for an inductive class of formulas), the finitely-valued extension
-(Theorem~\ref{thm:A}), the explicit formula with its formal proof (Theorem~\ref{thm:arctan}), and the results on
-$\sin(2^nc)$, and Theorem~\ref{thm:C} with its formal proof. That arctan or a floor function allows closed forms for very general integer sequences is well known
-(see Remark~\ref{rem:known-loophole}); the contribution of Section~\ref{sec:sharp} is a short explicit formula and a formal proof.
+As far as our search goes, the following are new: the full formalization in Lean (which includes a formal proof of
+H\"older's theorem for $\psi$ and of Hardy's theorem for an inductive class of formulas), the finitely-valued extension
+(Theorem~\ref{thm:A}), the explicit formula with its formal proof (Theorem~\ref{thm:arctan}), Theorem~\ref{thm:D} and its
+corollaries, and Theorems~\ref{thm:C} and~\ref{thm:E} beyond the o-minimal case. Theorem~\ref{thm:D} is a short argument
+from o-minimality of $\R_{\mathcal G,\exp}$~\cite{vdDS00}, Theorem~\ref{thm:main} and classical equidistribution results.
+For Theorems~\ref{thm:C} and~\ref{thm:E}, the case where $\sin$ and $\cos$ only receive bounded arguments already follows
+from o-minimality~\cite{vdDMM94,Wilkie} (see Remark~\ref{rem:C}); what is new is the case of unbounded trigonometric
+arguments. Their method is monodromy bookkeeping in the spirit of Khovanskii~\cite{KhovanskiiTGT,Khovanskii95}, with one
+extra step (mirror paths flip the branch shifts of real logarithms). In each case the claim is only that we could not
+find the statement, and our searches were limited. That arctan or a floor function allows closed forms for very general
+integer sequences is well known (see Remark~\ref{rem:known-loophole}); the contribution of Section~\ref{sec:sharp} is a
+short explicit formula and a formal proof, and that of Section~\ref{sec:kalmar} is explicit terms with sizes.
 
 \section{Setting and classical facts}\label{sec:setting}
 
@@ -391,56 +415,167 @@ That $\arctan$, or the principal branch of the complex logarithm, gives closed f
 well known: $\lfloor a/b\rfloor=u-\tfrac1\pi\arctan\tan(\pi u)$ with $u=a/b-\tfrac12+\tfrac1{2b}$ turns floor into
 arctan, and by Mazzanti's theorem~\cite{Mazzanti} every Kalm\'ar elementary function is a composition of a few simple
 arithmetic operations including integer division and $2^x$ \unsure{basis as summarized from our survey; check the exact list
-in~\cite{Mazzanti}}. Prunescu, Sauras-Altuzarra and Shunia~\cite{PSS} reduce the basis to $x+y$, $x\bmod y$ and $2^x$.
+in~\cite{Mazzanti}}. Prunescu, Sauras-Altuzarra and Shunia~\cite{PSS} reduce the basis to $x+y$, $x\bmod y$ and $2^x$
+(over $\N$ with $0$, constants allowed, $x\bmod0=x$); explicit terms for $H_n$ in these bases are in
+Section~\ref{sec:kalmar}.
 What Theorem~\ref{thm:arctan} adds is a short explicit formula and a formal proof. The point for this paper is that the
 only non-LE ingredient is a sawtooth at huge arguments; the same works with $\arcsin(\sin\pi x)$.
 \end{remark}
 
-\section{Formulas with \texorpdfstring{$\sin(2^nc)$}{sin(2^n c)}}\label{sec:sin2n}
+\section{Exact integer terms over Kalm\'ar-type bases}\label{sec:kalmar}
+
+Since $n!$ and $\stir{n+1}{2}$ are bounded sums and products, they are Kalm\'ar elementary, so terms for them exist over
+the bases of Mazzanti~\cite{Mazzanti} and Prunescu, Sauras-Altuzarra and Shunia~\cite{PSS}. Neither paper builds $n!$,
+binomial coefficients or $H_n$, and neither gives term sizes. We record explicit terms. We are not aware of published
+explicit terms for $H_n$, but we did not search for them specifically.
+
+\begin{proposition}\label{prop:integer-term}
+Let $u=2^{n^2}+n$, $G=(2^u+1)^u\bmod 2^{u(n+1)}$ and $F=\lfloor 2^{n(n^2+u)}/G\rfloor+1$. Then $F=n!$ and
+\[
+  H_n=\frac{\big\lfloor FG/2^{un+n^2}\big\rfloor\bmod 2^{n^2}}{F}\qquad(n\ge1).
+\]
+Fully inlined over $+,\times,\lfloor\cdot/\cdot\rfloor,\bmod,x^y$, this term has $159$ symbols ($25$ distinct subterms).
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+$G=\sum_{j\le n}\binom uj2^{uj}=2^{un}(C+\delta)$ with $C=\binom{2^{n^2}+n}{n}$ and $0<\delta<1$, because $\binom uj<2^u$.
+With $B=2^{n^2}$ we have $n!\,C=(B+1)\cdots(B+n)>B^n$ and $B^n/(C+\delta)>n!-1$, so $F=n!$. Then
+$\lfloor FG/2^{un}\rfloor=(B+1)\cdots(B+n)+k$ with $0\le k<n!$, and by~\eqref{eq:stirling} the base-$B$ digit in position
+one is $\stir{n+1}2$, since $n!+k<B$ and $\stir{n+1}2<B$.
+\end{proof}
+
+Over the minimal basis $\{x+y,\ x\bmod y,\ 2^x\}$ with constants, only three derived gadgets are needed:
+$x^2=2^{2x}\bmod(2^x+x)$~\cite[Thm.~2]{PSS}, $2xy=(x+y)^2\bmod(x^2+y^2)$ for $x\neq y$, and $x-y=(x+K)\bmod(y+K)$ under
+side conditions, together with a power trick for $(2^{2u}+1)^u$. The resulting term for the numerator
+$\stir{n+1}2$ and denominator $n!$ (the final division lies outside the basis, which only outputs naturals) has $85$
+distinct subterms and $35{,}551$ symbols as a tree. No modulus is ever $0$, so the convention for $x\bmod0$ does not matter.
+Both terms were checked by literal evaluation for small $n$ ($n\le3$, resp.\ $n\le2$) and gadget by gadget beyond that.
+
+Two consequences. First, over $\R$ the gadgets for $x^2$, $2xy$ and $x-y$ are plain arithmetic, so this route gives no real
+formula shorter than Theorem~\ref{thm:arctan}: every $\bmod$ or $\lfloor/\rfloor$ must still become a sawtooth, and
+Proposition~\ref{prop:integer-term} has five of them against four in Theorem~\ref{thm:arctan}. Second, the term needs
+$x\bmod y$ only with $y$ a power of $2$, plus \emph{one} remainder by a number that is not a power of $2$ (the $n!$ read).
+So a class with $+,\times,\div$ and $2^x$ needs only binary truncation and one general remainder at huge arguments to express
+$H_n$; this sharpens the reduction in Section~\ref{sec:open}.
+
+\section{Formulas with trigonometric parts: spread angles}\label{sec:D}
 
 Theorem~\ref{thm:main} excludes oscillation. Oscillating parts that vanish at the integers are harmless
 ($f=A+\sum_k\sin(\pi kx)B_k$ has $f(n)=A(n)$), so the real question concerns oscillation that does not vanish at the
-integers. A natural test class uses the atoms $\sin(2^nc)$ and $\cos(2^nc)$, which read the binary digits of $c/2\pi$
-from position $n$ onward.
+integers. Here we treat formulas that are only required to be right at the integers.
 
-Fix one constant $\beta$ and let $u_n=\cos(2^n\beta)$, $v_n=\sin(2^n\beta)$; rational multiples of $\beta$ are then
-polynomials in $u_n,v_n$. A formula in the class is $f(n)=\Phi(n,u_n,v_n)$, where $\Phi(t,u,v)$ is an exp--log--root
-formula in three real variables. Note that $\operatorname{sign}(v_n)$ reads one binary digit of $\beta/2\pi$ exactly, so any
-$0/1$ sequence is a formula in this class (with $\beta$ chosen accordingly); the class is therefore much stronger than one
-with $\sin(n)$. Set $\Psi(t,u,v)=\Phi(t+1,2u^2-1,2uv)-\Phi(t,u,v)-1/(t+1)$.
+\subsection*{Setting}
+Let $f$ be a formula built from $x$, real constants, $+,-,\times,\div$, real roots, $\exp$, $\log$, $\sin$ and $\cos$, nested
+in any way, with arguments of any size. Call an occurrence of $\sin$ or $\cos$ \emph{outermost} if it is not inside
+another $\sin$ or $\cos$, and let $a_1,\dots,a_k$ be the arguments of the outermost occurrences, without repetition.
+Replacing each outermost $\sin a_j$, $\cos a_j$ by new variables gives an LE term $E(x,y)$, $y\in\R^{2k}$, and
+$f(n)=E(n,y_n)$ with $y_n=(\sin a_j(n),\cos a_j(n))_j$ whenever $f(n)$ is defined. The angles $a_j$ may themselves contain
+any trigonometry. Let $\Omega$ be the set of \emph{cluster points of the sequence} $(y_n)$ (limits of subsequences; a value
+taken infinitely often belongs to $\Omega$).
 
-\begin{theorem}[proof sketch; independently reviewed]\label{thm:sin2n}
-Suppose $\Phi(n,u_n,v_n)=H_n$ for all large $n$. Then for infinitely many $n$ the point $(u_n,v_n)$ lies in an open arc of
-the circle on which $\Psi(n,\cdot)\equiv0$ while $\Phi(n,\cdot)$ is non-constant. In particular each of the following is
-impossible:
-\begin{enumerate}[label=(\alph*)]
-\item for large $t$, $\Psi(t,\cdot)$ has only finitely many zeros on the circle (for instance $\Phi$ analytic in the atom
-  with $\Psi(t,\cdot)\not\equiv0$ on every component of its domain);
-\item $\Phi$ uses the atoms only through sign tests or comparisons (every ``read the next $K$ digits'' trick);
-\item $\beta/2\pi$ is rational.
-\end{enumerate}
-This holds for every $\beta$, including $\beta=1$.
-\end{theorem}
+\begin{theoremD}\label{thm:D}
+Let $\mathcal M$ be an o-minimal expansion of the real field in which $\psi$ on $(0,\infty)$ is definable. Let $E(x,y)$ be
+$\mathcal M$-definable and assume \textup{($\star$)}: for every fixed $y$, $x\mapsto E(x,y)$ does not equal $\psi(x+1)+\gamma$ on any
+ray. Let $y_n\in S$ for all large $n$, with $S$ definable of dimension $d$. If $\Omega$ is not contained in any definable
+set of dimension $<d$, then $E(n,y_n)\neq H_n$ (or is undefined) for infinitely many $n$. In particular this holds if
+$\dim_H\Omega>d-1$, or if $d=1$ and $\Omega$ is infinite, or if $d=0$ and $\Omega\neq\emptyset$.
+\end{theoremD}
 
-\begin{proof}[Idea of proof]
-$\Phi$ is definable in $\R_{\exp}$, which is o-minimal by Wilkie's theorem~\cite{Wilkie}. The engine is an o-minimal
-finite-branch lemma: \emph{no finitely many $\R_{\exp}$-definable functions $E_1,\dots,E_m$ satisfy
-$H_n\in\{E_1(n),\dots,E_m(n)\}$ for all large $n$.} Its proof is that of Lemma~\ref{lem:branch}, with definable sets
-(finite unions of points and intervals) in place of \ref{F1}, and with the fact that unary definable functions are
-eventually DA (via Hardy fields of definable germs, or Wilkie and Khovanskii~\cite{Khovanskii}) in place of \ref{F3}.
-Cell decomposition~\cite{vdDries} of the zero set of $\Psi$ gives, over each large $t$, finitely many points and arcs with
-definable endpoints. In cases (a)--(c) the point $(u_n,v_n)$ is, for all large $n$, on one of finitely many definable
-branches $\zeta_i(t)$, so $H_n=\Phi(n,\zeta_{k(n)}(n))$ and the lemma applies.
+The structure $\R_{\mathcal G,\exp}$ of van den Dries and Speissegger~\cite{vdDS00} is o-minimal and defines $\Gamma$ on
+$(0,\infty)$, hence $\psi$. It contains $\R_{\exp}$, so it defines every LE term (Wilkie~\cite{Wilkie}). For a peeled
+formula, ($\star$) is Theorem~\ref{thm:main}: for fixed $y$, $E(\cdot,y)$ is an LE formula. More generally ($\star$) holds
+whenever each $E(\cdot,y)$ is DA, by \ref{F4}; so $E$ may also contain $\arctan$, $\arcsin$ on $[-1,1]$, or $\sin$ and $\cos$
+of bounded arguments.
+
+\begin{proof}
+Put $\Delta(x,y)=E(x,y)-\psi(x+1)-\gamma$, which is definable; $E(n,y_n)=H_n$ means $\Delta(n,y_n)=0$.
+(1) For each $y$ the zero set $Z_y=\{x>0:\Delta(x,y)=0\}$ is a finite union of points and intervals, and by ($\star$) it
+contains no ray, so $X(y)=\sup(Z_y\cup\{0\})<\infty$.
+(2) $X$ is definable. The set of points of $S$ where $X|_S$ is discontinuous, together with the frontier of $S$, is a
+definable set $B$ of dimension $<d$~\cite[Ch.~4]{vdDries}.
+(3) By hypothesis there is $y^*\in\Omega\setminus B$. Since $\Omega\subset\overline S$ and $y^*\notin\partial S$,
+$y^*\in S$, and $X|_S$ is continuous at $y^*$, so $X\le M$ on $U\cap S$ for an open $U\ni y^*$.
+(4) $y_n\in U\cap S$ for infinitely many $n>M$, and for those $n$, $n\notin Z_{y_n}$.
+For the special cases: definable sets of dimension $e$ have Hausdorff dimension $\le e$, and definable sets of dimension
+$0$ are finite.
 \end{proof}
 
-\begin{remark}[status]
-An independent adversarial review found no fatal error and judged cases (a)--(c) proved modulo standard facts of
-o-minimality (Wilkie's theorem, uniform finiteness, cell decomposition, Hardy fields of definable germs). This section is
-not formalized. Two cases remain open: \textup{(d)} one constant, with $\Phi$ non-analytic in the atom and satisfying an exact
-functional equation on a whole arc that the orbit keeps returning to (a closing-lemma argument handles the sub-case where
-the orbit stays away from arc endpoints); and \textup{(e)} several constants independent over $\mathbb{Q}$. We expect both to be
-impossible, but have no proof. This class gives no upper bound either: it reads only boundedly many digits near
-position $n$ per step, while the formula of Section~\ref{sec:sharp} needs a sawtooth at $n$-dependent huge arguments.
+When $(y_n)$ is equidistributed for a measure giving $U$ positive mass, the failures have positive density. Functionally
+related angles (say $a_2=a_1+1$) put $y_n$ on a lower-dimensional $S$; the theorem is then applied with that $S$.
+
+\begin{corollary}\label{cor:D}
+No formula $f$ as above gives $H_n$ for all large $n$ in each of the following cases.
+\begin{enumerate}[label=(\roman*)]
+\item Every outermost angle is a real polynomial in $n$, with any real coefficients (for example $\sin n$,
+  $\sin(n\sqrt2+3)$, $\log(2+\sin n^2+\cos(\pi n/3))$ mixed with LE terms).
+\item There is one outermost angle $a$, an LE function of polynomial growth (for example $n^{3/2}$, $n\log n$, $\log^2n$).
+\item The outermost angles are $2^n$ times rational multiples of one constant $c$, for any real $c$
+  (Corollary~\ref{cor:sin2n}).
+\item The outermost angles are $2^nc_1,\dots,2^nc_J$, or $c_j\theta^n$ for a fixed $\theta>1$, for Lebesgue-almost every
+  $(c_1,\dots,c_J)$; the other constants of $f$ are arbitrary.
+\end{enumerate}
+Theorem~\ref{thm:main} is the case $k=0$, and Theorem~\ref{thm:A} is the case where $y_n$ eventually lies in a finite set.
+\end{corollary}
+
+\begin{proof}[Proof sketch]
+(i) By Weyl's theorem in its orbit-closure form~\cite{Weyl16,Leibman05}, the closure of the angle vector modulo $2\pi$ is a
+finite union $S$ of translates of a subtorus, on which the sequence is equidistributed, so $\Omega=S$ is semialgebraic of
+full dimension $d$. (Inner trigonometry is also allowed when it does not shrink $\Omega$; for instance
+$(n+\sin n)\bmod2\pi$ is the image of an equidistributed sequence under the onto map $\theta\mapsto\theta+\sin\theta$.)
+(ii) By Boshernitzan's criterion~\cite{Bosh94}, $a(n)/2\pi$ is equidistributed modulo $1$ unless $a/2\pi-p=O(\log x)$ for
+some $p\in\mathbb Q[x]$. In that case $r=a-2\pi p$ either tends to $\pm\infty$ with $r'\to0$, so that $\Omega$ is the whole
+circle along each residue class, or $r$ has a limit; then $\sin(\theta+r)=\sin\theta\cos r+\cos\theta\sin r$ moves the
+bounded $r$ into $E$, ($\star$) holds by the DA route on a ray where $r$ is bounded, and the remaining angle $2\pi p(n)$ takes
+finitely many values modulo $2\pi$.
+(iii) See Corollary~\ref{cor:sin2n}.
+(iv) Diagonal doubling on the torus is ergodic, so almost every orbit is equidistributed and $\Omega$ is the whole torus;
+for $c\theta^n$ use Koksma's metric theorem~\cite[Ch.~1, \S4]{KN74} and the same $L^2$ estimate for several angles.
+\end{proof}
+
+\begin{corollary}[$\sin(2^nc)$ for every $c$]\label{cor:sin2n}
+Let $\Phi(t,u,v)$ be an LE formula and $c\in\R$. Then $\Phi\big(n,\cos(2^nc),\sin(2^nc)\big)\neq H_n$ for infinitely many $n$.
+The same holds with any rational multiples of $c$ as further atoms, since they are polynomials in one base point.
+\end{corollary}
+
+\begin{proof}
+Let $\Omega$ be the cluster set of $z_n=e^{i2^nc}$ on the unit circle; it is closed and invariant under $z\mapsto z^2$.
+If $\Omega$ is infinite, Theorem~\ref{thm:D} applies with $d=1$. If $\Omega$ is finite, let $\delta$ be the least distance
+between its points ($\delta=1$ if $|\Omega|=1$) and take $\varepsilon<\min(\delta/4,1/4)$. Eventually
+$z_n=p_ne^{2\pi ie_n}$ with $p_n\in\Omega$ and $|e_n|<\varepsilon$; squaring gives $p_{n+1}=p_n^2$ and $e_{n+1}=2e_n$, so
+$e_n=0$ eventually, and $z_n$ eventually lies in the finite set $\Omega$. Then Theorem~\ref{thm:A} applies.
+\end{proof}
+
+This closes the case left open in the first version of this paper (one constant with a non-analytic $\Phi$ satisfying the
+step equation on a whole arc). An independent second proof works with the step equation
+$\Psi(t,x)=\Phi(t+1,Dx)-\Phi(t,x)-1/(t+1)$, $D(u,v)=(2u^2-1,2uv)$: on the arcs where $\Psi(n,\cdot)\equiv0$ the quantity
+$t\log2+\log|\partial_\theta\Phi(t,x)|$ is preserved along the orbit, and a level set of it containing an arc would make
+$\sin$ definable on an interval in $\R_{\exp}$ with parameters, which Bianconi's theorem~\cite{Bianconi97} forbids; a strong
+branch lemma (an $\R_{\exp}$-definable $E$ satisfies $E(n)=H_n$ for only finitely many $n$, by o-minimality of
+$\R_{\mathcal G,\exp}$, H\"older, and the fact that unary $\R_{\exp}$-definable germs are DA~\cite{Wilkie}) then finishes.
+For an LE formula $E$ the branch lemma needs no DA citation, only o-minimality of $\R_{\mathcal G,\exp}$ and
+Theorem~\ref{thm:main}: \emph{an LE formula equals $H_n$ for only finitely many $n$}, not merely fails infinitely often.
+
+\begin{remark}[several constants]\label{rem:several}
+For $J\ge2$ constants $c_1,\dots,c_J$, Corollary~\ref{cor:D}(iv) covers almost every tuple and every formula. Every tuple is
+covered for restricted formulas: when the atoms enter only through finitely many sign tests or comparisons (any number of
+constants, any thresholds), Theorem~\ref{thm:A} already applies; more generally a formula whose value set at each $n$ is a
+definable family of finite sets fails by the branch lemma, and so does a formula whose orbit point is infinitely often
+isolated in the solution set of the first $K$ step equations, or whose angle gradient $2^t\nabla_\theta\Phi$ has rational
+direction in the open degenerate case. Two cases remain open (Question~\ref{q:several}).
+\end{remark}
+
+\begin{remark}[sharpness and status]\label{rem:D}
+The hypothesis on $\Omega$ cannot be dropped: with $E(x,s,c)=\log x+\gamma+s$ and $a_n=\arcsin(H_n-\log n-\gamma)$ one has
+$E(n,\sin a_n,\cos a_n)=H_n$, with $\Omega=\{0\}$ (here $a_n$ is not a formula). More to the point, the formula of
+Theorem~\ref{thm:arctan} has the shape $E(n,\sin a_j(n),\cos a_j(n))$ with $\arctan$ in $E$, so by Theorem~\ref{thm:D} its
+outer angles must be thin; indeed its sawtooth arguments sit extremely close to multiples of $\pi$, and $\arctan$ reads off
+the exact distance. Theorem~\ref{thm:D} and Corollaries~\ref{cor:D}(iii) and~\ref{cor:sin2n} were independently reviewed (an
+AI-run adversarial review); the review's fix, stating the hypothesis as ``not contained in a definable set of dimension
+$<d$'' rather than ``$\dim_H\Omega>d-1$'', is applied above, since an infinite countable $\Omega$ has Hausdorff dimension $0$.
+The topological core, the $d=1$ and Hausdorff forms, and Corollary~\ref{cor:sin2n} are formalized in Lean
+(\lean{TheoremD.lean}), with two o-minimal inputs as named hypotheses: (O1) each zero set $Z_y$ is bounded or contains a
+ray, and (O2) the bad set $B$ is finite (resp.\ has Hausdorff dimension $\le d-1$). Corollary~\ref{cor:D}(i), (ii), (iv) and
+the second proof are not formalized.
 \end{remark}
 
 \section{Free nesting with log at depth one: no sawtooth}\label{sec:C}
@@ -510,13 +645,97 @@ and allows odd orders because Lean's $\log$ is $\log|\cdot|$. The formula form a
 log-free num, den and $g_i$, and bounds the number of teeth by $2^s$, with $s$ the number of distinct order vectors at the
 half-integers. Gabrielov's theorem is not needed there, since the orders appear in the bound. An independent review found
 the proof correct. It also found that the class does \emph{not} cover a log whose argument has a real singularity, such as
-$\log(2+\sin(1/\sin\pi x))$. There complex zeros accumulate at the singular point, and passing above it can shift the branch
-by any number of multiples of $2\pi i$. That case, log depth $\ge2$ (for example $\bigl||x|-1\bigr|$), and formulas that
-only need to be right at integers all remain open; see Question~\ref{q:nested}. Theorem~\ref{thm:C} says nothing about
-$H_n$ directly: a formula for $H_n$ only has to be right at the specific numbers it is evaluated at. What it does show is
-that no depth-one gadget can replace $\arctan\circ\tan$ in Theorem~\ref{thm:arctan} as a general sawtooth. The argument is
-monodromy bookkeeping in the spirit of Khovanskii's topological Galois theory~\cite{KhovanskiiTGT}. We did not find this
-statement in the literature, but our search was limited.
+$\log(2+\sin(1/\sin\pi x))$, where passing above the singular point can shift the branch by any number of multiples of
+$2\pi i$, nor log depth $\ge2$ (for example $\bigl||x|-1\bigr|$). Both are covered by Theorem~\ref{thm:E} below.
+The argument is monodromy bookkeeping in the spirit of Khovanskii's topological Galois theory~\cite{KhovanskiiTGT}, but
+that theory concerns all branches of a multivalued function, and there the pieces $z-k$ of the sawtooth are all branches of
+the single function $\operatorname{Log}(e^{2\pi iz})/(2\pi i)$. What Theorem~\ref{thm:C} uses is the rule by which a real
+formula selects its branch. For formulas in which $\sin$ and $\cos$ only receive bounded arguments, the conclusion (at every
+log depth) already follows from o-minimality of $\R_{\mathrm{an},\exp}$~\cite{vdDMM94,Wilkie}, since definable functions
+are piecewise analytic with finitely many pieces. Theorem~\ref{thm:C} applies to formulas with unbounded trigonometric
+arguments, such as the square wave, which have infinitely many jumps and are not definable in any o-minimal structure. We
+did not find Theorem~\ref{thm:C} in the literature, but our search was limited.
+\end{remark}
+
+\section{Any nesting depth: at most \texorpdfstring{$2^r$}{2\^{}r} pieces}\label{sec:thmE}
+
+Theorem~\ref{thm:C} walks past each jump point above or below it, which needs a local type, and that breaks down at log
+depth two and at log arguments with real singularities. The following theorem avoids local data altogether.
+
+\begin{theoremE}\label{thm:E}
+Let $U\subset\mathbb C$ be open, connected and symmetric ($\overline U=U$), and $J=U\cap\R$. Let $T$ be a formula in $x$
+built from real constants, $+,-,\times,\div$, $\exp$, $\sin$, $\cos$, real $\log$ of positive arguments, and functions that
+are real on $J$, single-valued and holomorphic on $U$ minus a closed countable set (such as $\Gamma$, $1/\Gamma$,
+$\operatorname{erf}$), nested in any way, with $r$ distinct log subterms. Suppose $T$ is defined and equals $E_j$ on
+disjoint open intervals $C_j\subset J$ ($j=0,\dots,m$), with each $E_j$ holomorphic on $U$. If $m\ge2^r$, then $E_j=E_k$ for
+some $j\neq k$. In words: on $J$, $T$ follows at most $2^r$ pairwise different functions holomorphic on $U$.
+\end{theoremE}
+
+Roots, $|\cdot|$, sign and Heaviside steps are in the class through $\log$ (for odd $m$,
+$y^{1/m}=y\exp((\frac1m-1)\frac12\log y^2)$, one logarithm). The class does not contain $\arctan$, $\arcsin$, antiderivatives or
+implicit algebraic functions, and cannot, since $\arctan(\tan\pi x)$ is a sawtooth.
+
+\begin{proof}
+\emph{Step 0 (countably many singular points).} There is a countable symmetric set $A\subset U$ such that the system of real
+germs of all nodes of $T$ at a point of any $C_j$ continues analytically along every path in $U$ avoiding $A$. This is
+Khovanskii's closure theorem for S-functions~\cite[\S\S2.1--2.2]{Khovanskii95}; it also has a short direct proof by induction
+over the nodes: the germ tuples reached so far form a connected Riemann surface, which is second countable by Rad\'o's
+theorem, and a new $\log G$, $1/G$ or primitive $f(G)$ adds only the countably many points where $G$ vanishes or meets the
+singular set of $f$. Pick $x_j\in C_j\setminus A$; $U\setminus A$ is path-connected.
+
+\emph{Step 1 (order the logs).} List the log subterms $L_1,\dots,L_r$ so that the argument $G_k$ of $L_k$ involves only
+$L_1,\dots,L_{k-1}$. A path from $x_a$ to $x_b$ is \emph{$k$-good} if $L_1,\dots,L_k$ end at their real germs. A log-free node
+returns to its real germ when its children do, so every path is $0$-good, and ``joined by a $k$-good path'' is an
+equivalence relation $\sim_k$.
+
+\emph{Step 2 (the shift).} Along a $(k-1)$-good path $\gamma$, $G_k$ returns to its real germ, so $L_k$ ends at its real
+germ plus $2\pi i\,n(\gamma)$ with $n(\gamma)\in\Z$. Shifts add under concatenation and change sign under reversal. The key
+observation: real germs satisfy $f(\bar z)=\overline{f(z)}$, so conjugating the continuation along $\gamma$ gives the
+continuation along the mirror path $\bar\gamma$, which is again $(k-1)$-good, and $n(\bar\gamma)=-n(\gamma)$, because the
+ambiguity of $\log$ is purely imaginary.
+
+\emph{Step 3 (the count).} Fix a class of $\sim_{k-1}$ and a base point $x_a$ in it. The shifts of $(k-1)$-good loops at
+$x_a$ form a subgroup $\Lambda\subset\Z$. For $x_b$ in the class, $d(b)=n(\gamma)\bmod\Lambda$ does not depend on $\gamma$,
+and $2d(b)=0$ because $\gamma\bar\gamma^{-1}$ is a loop with shift $2n(\gamma)$. The $2$-torsion of the cyclic group
+$\Z/\Lambda$ has at most two elements, and $d(b)=d(b')$ implies $b\sim_k b'$. So each class of $\sim_{k-1}$ splits into at
+most two classes of $\sim_k$, and $\sim_r$ has at most $2^r$ classes.
+
+\emph{Step 4.} If $m\ge2^r$, two points $x_a\neq x_b$ are joined by an $r$-good path $\gamma$. All logs, hence $T$, return
+to their real germs, and the germ of $T$ at $x_a$ is $E_a$, holomorphic on $U\supset\gamma$. So $E_a=E_b$ near $x_b$, and
+on $U$.
+\end{proof}
+
+\begin{corollary}[no real sawtooth]\label{cor:E1}
+No formula $T$ as in Theorem~\ref{thm:E} equals $\saw y$ on a dense open subset of an interval containing $2^r+1$ whole
+teeth. In particular no real formula is a sawtooth on any half-line, and the same holds for $\{y\}$, $\lfloor y\rfloor+E(y)$
+with $E$ entire, and any staircase whose pieces are distinct entire functions.
+\end{corollary}
+
+\begin{corollary}[$\arctan$ is nowhere a real formula]\label{cor:E2}
+If a formula $F$ in the class is defined and equals $\arctan$ on some open interval $I$, then $T(x)=F(\tan\pi x)$ has
+$r(T)\le r(F)$ logarithms and equals $\pi x-\pi j$ on a subinterval of the $j$-th tooth, for every $j$, contradicting
+Theorem~\ref{thm:E}. So $\arctan$ is not given by a real formula on any open interval, and $\arctan\circ\tan$ is not one on
+any interval with more than $2^r$ teeth. The same argument with $\sin\pi x$ rules out $\arcsin$ and $\arccos$.
+\end{corollary}
+
+\begin{remark}[sharpness, relation to Theorem~\ref{thm:C}, status]\label{rem:E}
+The bound is attained: $r$ nested tent maps $t\mapsto|2t-1|$ give $2^r$ distinct linear pieces with $r$ logarithms, and a
+bit gadget gives $\lfloor x\rfloor$ on $(0,2^r)$. Theorem~\ref{thm:E} covers the setting of Theorem~\ref{thm:C} (with the
+$g_i$ holomorphic near $J$ allowed as primitives on a suitable symmetric $U$), log arguments with real singularities such as
+$\log(2+\sin(1/\sin\pi x))$, and every log depth. Its bound depends only on $r$ and needs no multiplicity estimate, so
+Corollary~\ref{cor:C} follows without Gabrielov's theorem. Neither bound dominates the other: $2^s$ can be smaller than
+$2^r$, for instance when the log arguments have no real zeros. Consistently with the theorem, the principal complex
+$\operatorname{Log}$ of $e^{2\pi ix}$ (not positive on $\R$) and $\arctan$ (whose ambiguity $\pi$ is real, so mirroring does
+not flip it) do build sawtooths. ``$\arctan$ is not a real elementary function'' is classical in differential algebra for
+exp--log towers; Corollary~\ref{cor:E2} is an analytic version that also allows $\sin$ and $\cos$ of unbounded arguments,
+and that is the part we present as new, with the same caveat as before: we could not find it, and our search was limited.
+An independent AI-run review re-derived every step and found no gap; its wording fixes are applied here. In Lean,
+\lean{TheoremECore.lean} proves Steps~1--4 on an abstract path system with a sign-flipping mirror involution (the
+$2$-torsion lemma via B\'ezout), with Step~0 and continuation along paths as the fields of the structure, and
+\lean{TheoremE1.lean} proves the depth-one case with the bound $2^r$ on top of \lean{TheoremC.lean}, with no assumption on
+orders of zeros. Analytic continuation of a general depth-$\ge2$ formula is not formalized; Mathlib has no continuation along
+arbitrary paths. Like Theorem~\ref{thm:C}, Theorem~\ref{thm:E} says nothing directly about $H_n$, since a formula for $H_n$
+only has to be right at the integers.
 \end{remark}
 
 \section{Computational searches}\label{sec:search}
@@ -544,8 +763,12 @@ formulas with moderate intermediate values) and $205$.
 
 Theorems~\ref{thm:main}, \ref{thm:A}, \ref{thm:arctan} and~\ref{thm:C} and Proposition~\ref{prop:rational} are formalized in Lean~4
 (v4.36.0)~\cite{Lean4} with Mathlib~\cite{Mathlib} (commit \texttt{fc4f59e}). There is no \texttt{sorry}, and
-\texttt{\#print axioms} reports only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. In total the
-development has about 5,100 lines.
+\texttt{\#print axioms} reports only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. Theorems~\ref{thm:D}
+and~\ref{thm:E} are formalized in a conditional form: their combinatorial and topological parts are proved, and the deep
+inputs (o-minimality of $\R_{\mathcal G,\exp}$ for Theorem~\ref{thm:D}; Step~0 and analytic continuation at depth $\ge2$
+for Theorem~\ref{thm:E}) are explicit hypotheses of the Lean statements, not axioms. The depth-one case of
+Theorem~\ref{thm:E} is unconditional. In total the development has about 6,100 lines, and a clean \lean{lake build}
+followed by \lean{lake env lean proofs/Axioms.lean} confirms the axiom list for all sixteen main theorems.
 
 \begin{center}
 \small
@@ -563,6 +786,9 @@ File & Content & Lines\\
 \lean{TheoremA.lean} & Theorem~\ref{thm:A} (\lean{harmonic\_not\_LE\_with\_finite\_parts}) & 498\\
 \lean{HarmonicArctan.lean} & Theorem~\ref{thm:arctan} (\lean{formula\_eq\_harmonic}) & 545\\
 \lean{TheoremC.lean} & Theorem~\ref{thm:C}: abstract form (\lean{theoremC}, \lean{no\_sawtooth}) and formula form (\lean{no\_sawtooth\_formula}); imports only Mathlib & 969\\
+\lean{TheoremD.lean} & Theorem~\ref{thm:D} given (O1), (O2): \lean{theoremD}, \lean{theoremD\_finite}, \lean{theoremD\_dimH}; Corollary~\ref{cor:sin2n} (\lean{harmonic\_not\_sin\_two\_pow}) & 345\\
+\lean{TheoremECore.lean} & Theorem~\ref{thm:E}, Steps 1--4 on an abstract path system (\lean{PathSystem.theoremE}) & 260\\
+\lean{TheoremE1.lean} & Theorem~\ref{thm:E} at log depth one with bound $2^r$ (\lean{theoremE1}, \lean{no\_sawtooth\_E1}) & 417\\
 \lean{NoRational.lean} & Proposition~\ref{prop:rational} & 79\\
 \lean{Harmonic.lean} & $A(n)$ recurrence, $H_n=A(n)/n!$, $A(n)=\stir{n+1}2$ (plain Lean 4.15) & 74\\
 \bottomrule
@@ -596,51 +822,68 @@ assumes the formula is defined on a half-line $[a,\infty)$; Theorem~\ref{thm:A} 
   Stirling digit~\eqref{eq:stirling} (reusing \lean{Harmonic.lean}), and $\arctan\tan(\pi(k+r))=\pi r$ for $|r|<\tfrac12$.
 \end{itemize}
 
-Theorem~\ref{thm:hardyfield}, Corollary~\ref{cor:E}, Theorem~\ref{thm:sin2n} and the Gabrielov step of
-Corollary~\ref{cor:C} are not formalized.
+Theorem~\ref{thm:hardyfield}, Corollary~\ref{cor:E}, the Gabrielov step of Corollary~\ref{cor:C}, Corollary~\ref{cor:D}(i),
+(ii), (iv), Proposition~\ref{prop:integer-term} (checked numerically only) and the o-minimal and analytic inputs named above
+are not formalized.
 
 \section{Open problems}\label{sec:open}
 
-\begin{question}[nested real trigonometry]\label{q:nested}
+Theorem~\ref{thm:E} shows that no real formula is a sawtooth on an interval, and Theorem~\ref{thm:D} shows that a formula
+whose outer angles are spread cannot give $H_n$. What remains is formulas that are right only at the integers and whose
+angles are thin.
+
+\begin{question}[thin angles; the main open case]\label{q:nested}
 Is there a formula built from real constants, $+,-,\times,\div$, real roots of fixed index, $\exp$, $\log$, $\sin$ and
 $\cos$, nested arbitrarily and with arguments that may grow (but with no inverse trigonometric functions and no complex
-logarithm), that equals $H_n$ for all large $n$? Equivalently for our purposes: can such formulas express the sawtooth
-$x-\lfloor x\rfloor$, or $x\bmod y$, on the relevant integer inputs?
+logarithm), that equals $H_n$ for all large $n$? By Theorem~\ref{thm:D}, its outer angle vector would have to pile up on a
+set of lower dimension inside the bad set of its outer LE term, without eventually lying in a definable set of that
+dimension; for example all angles could converge modulo $2\pi$ while the information sits in the rate of approach. By
+Theorem~\ref{thm:E}, the formula could not be a sawtooth on any interval, so it would have to exploit coincidences at the
+specific points where it is evaluated.
 \end{question}
 
 By~\cite{PSS}, the Kalm\'ar elementary functions are exactly the closure of $x+y$, $x\bmod y$ and $2^x$ under
-composition. The class in Question~\ref{q:nested} already has $x+y$ and $2^x$, and $x\bmod y=y\{x/y\}$. Hence, if some
-formula in the class computes $x\bmod y$ on all positive integers, then every Kalm\'ar elementary function of $n$ has a
-formula in the class, and so does $H_n=\stir{n+1}2/n!$ \unsure{modulo checking the conventions of~\cite{PSS} for
-$x\bmod0$ and arities}. Conversely, Corollary~\ref{cor:sealed} shows that such a construction would have to use the
-continuous value of a trigonometric term at infinitely many arguments, not just finitely many signs or digits. The class
-can read any single binary digit at any position, compare integers, and compute $\{m/q\}$ for each fixed $q$; what is
-missing is exactly a remainder with a growing modulus. Theorem~\ref{thm:C} answers the analogous question for a general
-sawtooth (correct at all large real arguments) when $\log$ is applied only to log-free expressions: there is none. Our guess is that the answer is no, but we have neither a proof nor a
-construction. Richardson~\cite{Richardson} and Laczkovich~\cite{Laczkovich} show that zero-testing is undecidable for
-closely related term classes; they simulate the integers with $\sin(\pi x)$ but do not build an exact floor, and
-undecidability does not settle the question in either direction. Unlike in the exp--log case, real-variable tools fail here,
-since a formula can be changed off the integers without changing it at the integers, and $\R$ with $\sin$ is not
-o-minimal.
+composition (over $\N$ with $0$; $x\bmod0=x$). The class in Question~\ref{q:nested} already has $x+y$ and $2^x$, and
+$x\bmod y=y\{x/y\}$. Hence, if some formula in the class computes $x\bmod y$ on all positive integers, then every Kalm\'ar
+elementary function of $n$ has a formula in the class, and so does $H_n$. Section~\ref{sec:kalmar} sharpens this: binary
+truncation $x\bmod2^k$ and a single general remainder at huge arguments suffice. Conversely, Corollary~\ref{cor:sealed} and
+Theorem~\ref{thm:D} show that such a construction would have to use the continuous value of a trigonometric term at
+infinitely many arguments, with thin angles, as the formula of Theorem~\ref{thm:arctan} does with $\arctan$. Our guess is
+that the answer is no, but we have neither a proof nor a construction. Richardson~\cite{Richardson} and
+Laczkovich~\cite{Laczkovich} show that zero-testing is undecidable for closely related term classes; they simulate the
+integers with $\sin(\pi x)$ but do not build an exact floor, and undecidability does not settle the question in either
+direction. Real-variable tools are limited here, since a formula can be changed off the integers without changing it at the
+integers, and $\R$ with $\sin$ is not o-minimal.
 
-\begin{question}[several constants]
-Can a formula using $\sin(2^nc_j)$, $\cos(2^nc_j)$ for several constants $c_1,\dots,c_J$ independent over $\mathbb{Q}$, mixed
-with exp, log and roots, equal $H_n$? Can the residual case (d) of Theorem~\ref{thm:sin2n} occur?
+\begin{question}[specific exponential angles]
+Can a formula whose only outer trigonometric atoms are $\sin(e^n)$ and $\cos(e^n)$, or $\sin(\pi^n)$, give $H_n$?
+Theorem~\ref{thm:D} would rule this out if $e^n\bmod2\pi$ had infinitely many cluster points, which we do not know how to
+prove.
+\end{question}
+
+\begin{question}[several constants]\label{q:several}
+Can a formula using $\sin(2^nc_j)$, $\cos(2^nc_j)$ for several constants $c_1,\dots,c_J$ equal $H_n$ for an exceptional
+tuple (one whose doubling orbit closure lies in the formula's bad set)? By Remark~\ref{rem:several} it would have to stay in
+the degenerate case of the step equations, either along solution sets of intermediate dimension or with an irrational angle
+gradient direction. The second case would be excluded by a multi-angle version of Bianconi's theorem: for an
+$\R_{\exp}$-definable curve in the torus and $\mathbb Q$-independent $r_1,\dots,r_L$, no nonconstant combination
+$\sum_kr_k\arg w_k$ of angles of monomials is $\R_{\exp}$-definable. We expect this to follow from Ax's theorem as in
+Bianconi's proof, but have not checked it.
+\end{question}
+
+\begin{question}[several Hardy arguments]
+Corollary~\ref{cor:D}(ii) treats one LE angle of polynomial growth. Several such angles at once need the multidimensional
+form of Boshernitzan's criterion; we expect this to be routine.
 \end{question}
 
 \begin{question}[formula size]
 What is the shortest formula for $H_n$ in the class with $\arctan\tan$? We know only the bounds $10$ (for moderate formulas)
-and $205$. Is there any nontrivial lower bound for formulas with huge intermediate values?
-\end{question}
-
-\begin{question}[one layer of trigonometry over LE]
-Can a formula in which every $\sin$ and $\cos$ has an LE argument, used in any smooth way, equal $H_n$? For linear
-arguments a sketch via equidistribution and Karr's $\Pi$-monomials suggests not \unsure{unchecked}; for general LE arguments
-this would need equidistribution of LE sequences modulo $2\pi$ in the spirit of Boshernitzan~\cite{Bosh94}.
+and $205$. Is there any nontrivial lower bound for formulas with huge intermediate values? Over exact integer operations,
+Proposition~\ref{prop:integer-term} gives $159$ symbols; is that close to optimal?
 \end{question}
 
 \begin{question}[$n!$]
-Do Theorem~\ref{thm:A} and Theorem~\ref{thm:sin2n} hold for $n!$ in place of $H_n$?
+Do Theorem~\ref{thm:A} and Theorem~\ref{thm:D} hold for $n!$ in place of $H_n$?
 \end{question}
 
 \subsection*{An arithmetic constraint}
@@ -652,8 +895,9 @@ class.
 \subsection*{Note on preparation}
 \unsure{For the author to edit or remove.} The proofs, the Lean formalization and the searches were developed with
 substantial help from an AI assistant (Claude, Anthropic). All Lean statements were machine-checked as described in
-Section~\ref{sec:lean}; the paper proofs of Theorem~\ref{thm:A} and Theorem~\ref{thm:sin2n} were also checked by independent
-AI-run adversarial reviews, which are not a substitute for expert refereeing.
+Section~\ref{sec:lean}; the paper proofs of Theorems~\ref{thm:A}, \ref{thm:C}, \ref{thm:D} and~\ref{thm:E} and of
+Corollary~\ref{cor:sin2n} were also checked by independent AI-run adversarial reviews, which are not a substitute for expert
+refereeing.
 
 \begin{thebibliography}{99}
 
@@ -667,6 +911,9 @@ AI-run adversarial reviews, which are not a substitute for expert refereeing.
 
 \bibitem{Bosh84} M.~Boshernitzan, ``Orders of infinity'' generated by difference equations,
   \emph{Amer. J. Math.} \textbf{106} (1984), 1067--1089.
+
+\bibitem{Bianconi97} R.~Bianconi, Nondefinability results for expansions of the field of real numbers by the
+  exponential function and by the restricted sine function, \emph{J. Symbolic Logic} \textbf{62} (1997), 1173--1178.
 
 \bibitem{Bosh94} M.~Boshernitzan, Uniform distribution and Hardy fields, \emph{J. Analyse Math.} \textbf{62} (1994), 225--240.
   \unsure{page numbers from memory; check}
@@ -692,11 +939,19 @@ and bounds on degree of nonholonomy, \emph{Math. Res. Lett.} \textbf{2} (1995), 
 
 \bibitem{Khovanskii} A.~G. Khovanski\u{\i}, \emph{Fewnomials}, Transl. Math. Monographs~88, Amer. Math. Soc., 1991.
 
+\bibitem{Khovanskii95} A.~G. Khovanskii, Topological obstructions to the representability of functions by
+  quadratures, \emph{J. Dynam. Control Systems} \textbf{1} (1995), 91--123.
+
+\bibitem{KN74} L.~Kuipers and H.~Niederreiter, \emph{Uniform Distribution of Sequences}, Wiley, New York, 1974.
+
 \bibitem{KhovanskiiTGT} A.~Khovanskii, \emph{Topological Galois Theory: Solvability and Unsolvability of Equations in
 Finite Terms}, Springer Monographs in Math., Springer, 2014.
 
 \bibitem{Laczkovich} M.~Laczkovich, The removal of $\pi$ from some undecidable problems involving elementary functions,
   \emph{Proc. Amer. Math. Soc.} \textbf{131} (2003), 2235--2240. \unsure{pages from memory; check}
+
+\bibitem{Leibman05} A.~Leibman, Pointwise convergence of ergodic averages for polynomial sequences of translations on
+  a nilmanifold, \emph{Ergodic Theory Dynam. Systems} \textbf{25} (2005), 201--213.
 
 \bibitem{Lean4} L.~de~Moura and S.~Ullrich, The Lean 4 theorem prover and programming language, in
   \emph{Automated Deduction -- CADE 28}, Lecture Notes in Comput. Sci. 12699, Springer, 2021, 625--635.
@@ -720,11 +975,20 @@ Finite Terms}, Springer Monographs in Math., Springer, 2014.
 \bibitem{Rubel} L.~A. Rubel, A survey of transcendentally transcendental functions, \emph{Amer. Math. Monthly}
   \textbf{96} (1989), 777--788.
 
+\bibitem{vdDMM94} L.~van den Dries, A.~Macintyre and D.~Marker, The elementary theory of restricted analytic fields
+  with exponentiation, \emph{Ann. of Math.} (2) \textbf{140} (1994), 183--205.
+
+\bibitem{vdDS00} L.~van den Dries and P.~Speissegger, The field of reals with multisummable series and the exponential
+  function, \emph{Proc. London Math. Soc.} (3) \textbf{81} (2000), 513--565.
+
 \bibitem{vdDries} L.~van den Dries, \emph{Tame Topology and o-minimal Structures}, London Math. Soc. Lecture Note Ser.~248,
   Cambridge Univ. Press, 1998.
 
 \bibitem{Wilkie} A.~J. Wilkie, Model completeness results for expansions of the ordered field of real numbers by
   restricted Pfaffian functions and the exponential function, \emph{J. Amer. Math. Soc.} \textbf{9} (1996), 1051--1094.
+
+\bibitem{Weyl16} H.~Weyl, \"Uber die Gleichverteilung von Zahlen mod.~Eins, \emph{Math. Ann.} \textbf{77} (1916),
+  313--352.
 
 \end{thebibliography}
 
