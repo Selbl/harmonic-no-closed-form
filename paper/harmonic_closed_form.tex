@@ -948,6 +948,60 @@ $e_n=0$ eventually, and $z_n$ eventually lies in the finite set $\Omega$. Then T
 
 \subsection*{A stronger branch lemma and a second proof of Corollary~\ref{cor:sin2n}}
 
+We first show that unary $\R_{\exp}$-definable germs are DA. We have not found this stated in the literature, so we give a
+proof. Its only inputs are the model completeness of $\R_{\exp}$ (the Second Main Theorem of~\cite{Wilkie}) and its
+o-minimality~\cite{Wilkie}. It does not extend to $\R_{\mathrm{an},\exp}$, which defines the restriction of $\Gamma$ to
+$[1,2]$ and hence, for instance, the non-DA germ $\Gamma(1+1/x)$.
+
+\begin{proposition}\label{prop:rexp-da}
+Every function $f\colon(a,\infty)\to\R$ definable in $\R_{\exp}$, with parameters, is DA as a germ at $+\infty$.
+\end{proposition}
+
+\begin{proof}
+Write $w=(w_1,\dots,w_N)$ and let $A$ be the ring of functions $Q(x,w,e^x,e^{w_1},\dots,e^{w_N})$ on $\R^{1+N}$ with $Q$ a
+real polynomial. $A$ is a quotient of a polynomial ring, so it is Noetherian, and it is closed under $\partial/\partial x$
+and $\partial/\partial w_j$. Germs at $+\infty$ of unary definable functions form a Hardy field $\mathcal H$ by
+o-minimality~\cite[Ch.~3, 7]{vdDries}: each is eventually $C^\infty$, and each is eventually zero or eventually nonzero.
+
+\emph{Step 1 (witnesses).} By model completeness the graph of $f$ is defined by an existential formula. Putting the quantifier-free part in disjunctive normal form
+without negations, replacing $t>0$ by $\exists s\,(ts^2=1)$, each subterm $\exp(t)$ by a new variable $u$ with the equations $u=e^{v}$, $v=t$, and splitting
+disjunctions, the graph is a finite union of projections $\pi(V_l)$, where $\pi(x,w)=(x,w_1)$ and each $V_l$ is the common
+zero set of finitely many elements of $A$. One $l$ covers $(x,f(x))$ for all large $x$ by o-minimality; fix it and write
+$V=V_l$. Since $\pi(V)$ lies in the graph, $w_1=f(x)$ on $V$. A \emph{witness} is a definable curve
+$\tilde\gamma(x)=(x,\gamma(x))\in V$ for large $x$; one exists by definable choice. For a witness let
+$\mathfrak p_\gamma=\{g\in A: g(\tilde\gamma(x))=0\text{ for large }x\}$, a prime ideal since $\mathcal H$ is a field. By
+Noetherianity choose a witness $\gamma$ with $\mathfrak p=\mathfrak p_\gamma$ maximal among these ideals, and let
+$g_1,\dots,g_r$ generate $\mathfrak p$ and $S=\{g_1=\dots=g_r=0\}$. Then $\tilde\gamma\subset S\subset V$, and every witness
+$\delta$ with values in $S$ has $\mathfrak p_\delta\supseteq\mathfrak p$, hence $\mathfrak p_\delta=\mathfrak p$.
+
+\emph{Step 2 (constant rank).} Let $J$ be the Jacobian of $(g_1,\dots,g_r)$ in $(x,w)$; its entries lie in $A$. Let $\rho$ be
+the largest size of a minor of $J$ that is not eventually zero along $\tilde\gamma$. Differentiating $g_i(\tilde\gamma)=0$
+shows that $J(1,\gamma')^{\mathsf T}=0$, so the $x$-column is a combination of the $w$-columns along $\tilde\gamma$ and
+we may take a $\rho\times\rho$ minor $M\notin\mathfrak p$ using rows $I$ and $w$-columns only. Every
+$(\rho+1)$-minor of $J$ lies in $A$ and vanishes along $\tilde\gamma$, so it lies in $\mathfrak p$ and vanishes on $S$.
+Let $W=\{g_i=0\ (i\in I),\ M\ne0\}$. This is a manifold of dimension $N+1-\rho$, with local coordinates $x$ and the
+$N-\rho$ variables $u_1,\dots,u_e$ among the $w_j$ not used by $M$.
+
+\emph{Step 3 ($S$ is open in $W$).} For $j\notin I$ let $h_j=g_j|_W$. By the Schur complement formula, $M$ times a
+derivative of $h_j$ in a coordinate of $W$ is a $(\rho+1)$-minor of $J$, hence an element of $\mathfrak p$, hence of the form
+$\sum_la_lg_l$ with $a_l\in A$. On $W$ this reads $\partial h=Bh$ with $B$ analytic. A solution of this linear system that
+vanishes at one point vanishes on the connected component of $W$ through it. So $S\cap W$ is a union of components of
+$W$, and in particular, for each $x$, the fibre $S_x$ coincides with the manifold $W_x$ near each of its points with $M\ne0$.
+
+\emph{Step 4 ($\rho=N$).} Fix $c\in\R^{N}$ and let $q(x)$ be a definable choice of a point of the closed set $S_x$
+nearest to $c$. Then $q$ is a witness with values in $S$, so $\mathfrak p_q=\mathfrak p$. As $M\notin\mathfrak p$, we have
+$M(x,q(x))\ne0$ for large $x$, so by Step 3 the point $q(x)$ is an interior minimum of $\phi_c=|w-c|^2$ on the manifold $W_x$.
+Hence the elements $L_{c,k}=M\,\partial_{u_k}(\phi_c|_{W_x})$ of $A$, again bordered minors, vanish along $q$, so lie in
+$\mathfrak p$ and vanish along $\tilde\gamma$. Taking $c=0$ and $c$ a unit vector and subtracting, every $w_i$ has zero
+$u_k$-derivative on $W_x$ at $\gamma(x)$ for large $x$. For $w_i=u_k$ this derivative is $1$, so there is no $u_k$: $e=0$
+and $\rho=N$.
+
+\emph{Step 5 (the ADE).} With $\rho=N$, the $N$ equations $g_i(\tilde\gamma)=0$, $i\in I$, have invertible Jacobian $M$ in
+$w$, and differentiating them gives $\gamma'$ as a rational function of entries of $J$ along $\tilde\gamma$. So the field
+$K=\R(x,e^x,\gamma_j,e^{\gamma_j})\subset\mathcal H$ is closed under $d/dx$. It has transcendence degree at most $2N+2$
+and contains $f=\gamma_1$ and all its derivatives, so $x,f,f',\dots,f^{(2N+2)}$ satisfy a nonzero polynomial relation.
+\end{proof}
+
 \begin{lemma}[strong branch lemma]\label{lem:strong-branch}
 If $E$ is a unary $\R_{\exp}$-definable function, then $E(n)=H_n$ for only finitely many $n$. In particular an LE formula
 equals $H_n$ for only finitely many $n$, not merely fails infinitely often.
@@ -955,12 +1009,9 @@ equals $H_n$ for only finitely many $n$, not merely fails infinitely often.
 
 \begin{proof}
 The function $E(t)-\psi(t+1)-\gamma$ is definable in the o-minimal structure $\RGexp$, so if it has infinitely many
-integer zeros, its zero set contains a half-line. Then $\psi(t+1)=E(t)-\gamma$ there. Unary $\R_{\exp}$-definable germs are
-DA, which contradicts H\"older's theorem. We have not found this last fact stated explicitly in the literature. It is
-expected to follow from the model completeness of $\R_{\exp}$ (the Second Main Theorem of~\cite{Wilkie}), by which every
-$\R_{\exp}$-definable set is the projection of the zero set of finitely many exponential polynomials, by a Khovanskii-type implicit-function argument along a definable curve, but
-we have not written that argument out, so for general $E$ the lemma rests on it. For an LE formula $E$ no DA citation is needed: only the o-minimality of
-$\RGexp$ and Theorem~\ref{thm:main}.
+integer zeros, its zero set contains a half-line. Then $\psi(t+1)=E(t)-\gamma$ there. So $\psi$ agrees on a half-line with
+the $\R_{\exp}$-definable function $E(t-1)-\gamma$, which is DA by Proposition~\ref{prop:rexp-da}. This contradicts
+H\"older's theorem~\ref{F4}. For an LE formula $E$ the proposition is not needed: Theorem~\ref{thm:main} applies directly.
 \end{proof}
 
 By uniform finiteness, the same holds for an $\R_{\exp}$-definable family $F_t$ of finite sets: $H_n\in F_n$ for only
