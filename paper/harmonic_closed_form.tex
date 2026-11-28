@@ -374,8 +374,14 @@ rule out.
 \begin{remark}\label{rem:A}
 (1) The same proof works if each $G_i(n)$ is one of finitely many LE functions of $n$, for example $\cos(\pi n)e^n$:
 substitute those formulas instead of constants. This variant is not in the Lean file.
-(2) Extending Theorem~\ref{thm:A} to $n!$ is plausible but \unsure{not checked}: the chain gives
-$E(t+p)=(t+1)\cdots(t+p)E(t)$, and showing that $E/\Gamma(t+1)$ is constant needs a separate sign and growth argument.
+(2) The same proof works for $n!$ in place of $H_n$ (paper proof only, not in the Lean files). The step equation
+becomes $E_j(t+1)=(t+1)E_i(t)$, and Step~2 of Lemma~\ref{lem:branch} goes through unchanged, so the pigeonhole gives
+$E(t+p)=(t+1)\cdots(t+p)E(t)$ on a half-line for one of the LE formulas $E$. Since $E(n)=n!>0$ for infinitely many $n$,
+\ref{F1} makes $E$ eventually positive, so $q(t)=\log E(t)-\log\Gamma(t+1)$ is $p$-periodic. By Stirling's formula
+$\log\Gamma(t+1)=t\log t-t+\tfrac12\log(2\pi t)+o(1)$, and the midpoint argument of Step~2 of Lemma~\ref{lem:period},
+applied to the LE formula $\log E(t)-t\log t+t-\tfrac12\log(2\pi t)-c$, shows that $q$ is constant. Then $\Gamma(t+1)$
+agrees with a constant multiple of $E$ on a half-line and would be DA by \ref{F3}; so would $\psi=\Gamma'/\Gamma$,
+contradicting \textup{(F4b)}.
 \end{remark}
 
 \begin{remark}\label{rem:sealed}
@@ -432,8 +438,8 @@ theoretical interest only.
 It is well known that $\arctan$, or the principal branch of the complex logarithm, gives closed forms for general integer
 sequences. The identity $\lfloor a/b\rfloor=u-\tfrac1\pi\arctan\tan(\pi u)$ with $u=a/b-\tfrac12+\tfrac1{2b}$ turns floor
 into arctan, and by Mazzanti's theorem~\cite{Mazzanti} every Kalm\'ar elementary function is a composition of a few simple
-arithmetic operations including integer division and $2^x$ \unsure{basis as summarized from our survey; check the exact
-list in~\cite{Mazzanti}}. Prunescu, Sauras-Altuzarra and Shunia~\cite{PSS} reduce the basis to $x+y$, $x\bmod y$ and $2^x$
+arithmetic operations, namely $x+y$, $x\mathbin{\dot{-}}y$, $xy$, $\lfloor x/y\rfloor$ and $x^y$, under substitution with
+constants and projections (as quoted in~\cite{PSS}). Prunescu, Sauras-Altuzarra and Shunia~\cite{PSS} reduce the basis to $x+y$, $x\bmod y$ and $2^x$
 (over $\N$ with $0$, constants allowed, $x\bmod0=x$). What Theorem~\ref{thm:arctan} adds is a short explicit formula and a
 formal proof. Here the only non-LE ingredient is a sawtooth at huge arguments; the same works with
 $\arcsin(\sin\pi x)$.
@@ -713,7 +719,7 @@ proved, and the deep inputs are explicit hypotheses of the Lean statements, not 
 \item \lean{TheoremE1.lean} proves the depth-one case of Theorem~\ref{thm:E} with the bound $2^r$ unconditionally, on top of
   \lean{TheoremC.lean}, with no assumption on the orders of zeros.
 \end{itemize}
-Not formalized: Theorem~\ref{thm:hardyfield}, Corollary~\ref{cor:E}, Remark~\ref{rem:A}(1), the Gabrielov step of
+Not formalized: Theorem~\ref{thm:hardyfield}, Corollary~\ref{cor:E}, Remark~\ref{rem:A}(1) and~(2), the Gabrielov step of
 Corollary~\ref{cor:C}, Corollary~\ref{cor:D}(i), (ii), (iv), the second proof in Remark~\ref{rem:second}, and
 Proposition~\ref{prop:integer-term} (checked numerically only).
 
@@ -795,7 +801,7 @@ $e^{(1/2+o(1))n}$, and $H_n$ is never an integer for $n\ge2$. We have not turned
 class.
 
 \subsection*{Note on preparation}
-\unsure{For the author to edit or remove.} The proofs, the Lean formalization and the searches were developed with
+The proofs, the Lean formalization and the searches were developed with
 substantial help from an AI assistant (Claude, Anthropic). All Lean statements were machine-checked as described in
 Section~\ref{sec:lean}. The paper proofs of Theorems~\ref{thm:A}, \ref{thm:C}, \ref{thm:D} and~\ref{thm:E} and of
 Corollary~\ref{cor:sin2n} were also checked by independent AI-run adversarial reviews, whose corrections are incorporated;
@@ -950,8 +956,10 @@ equals $H_n$ for only finitely many $n$, not merely fails infinitely often.
 \begin{proof}
 The function $E(t)-\psi(t+1)-\gamma$ is definable in the o-minimal structure $\RGexp$, so if it has infinitely many
 integer zeros, its zero set contains a half-line. Then $\psi(t+1)=E(t)-\gamma$ there. Unary $\R_{\exp}$-definable germs are
-DA~\cite{Wilkie} \unsure{add the precise theorem number in~\cite{Wilkie}, or cite van den Dries--Miller (Duke Math.\ J.,
-1996)}, which contradicts H\"older's theorem. For an LE formula $E$ no DA citation is needed: only the o-minimality of
+DA, which contradicts H\"older's theorem. We have not found this last fact stated explicitly in the literature. It is
+expected to follow from Wilkie's theorem~\cite{Wilkie} that every $\R_{\exp}$-definable set is the projection of the zero
+set of finitely many exponential polynomials, by a Khovanskii-type implicit-function argument along a definable curve, but
+we have not written that argument out, so for general $E$ the lemma rests on it. For an LE formula $E$ no DA citation is needed: only the o-minimality of
 $\RGexp$ and Theorem~\ref{thm:main}.
 \end{proof}
 
@@ -1151,10 +1159,9 @@ moderate intermediate values) and $205$.
   exponential function and by the restricted sine function, \emph{J. Symbolic Logic} \textbf{62} (1997), 1173--1178.
 
 \bibitem{Bosh94} M.~Boshernitzan, Uniform distribution and Hardy fields, \emph{J. Analyse Math.} \textbf{62} (1994), 225--240.
-  \unsure{page numbers from memory; check}
 
-\bibitem{Bourbaki} N.~Bourbaki, \emph{Fonctions d'une variable r\'eelle}, Chapitre V, Appendice, Hermann, Paris.
-  \unsure{edition and year to fill in}
+\bibitem{Bourbaki} N.~Bourbaki, \emph{Fonctions d'une variable r\'eelle}, Chapitre V, Appendice, nouvelle \'ed., Hermann, Paris, 1976;
+  reprinted Springer, Berlin, 2007. English translation: \emph{Functions of a Real Variable}, Springer, Berlin, 2004.
 
 \bibitem{Gabrielov95} A.~Gabrielov, Multiplicities of zeroes of polynomials on trajectories of polynomial vector fields
 and bounds on degree of nonholonomy, \emph{Math. Res. Lett.} \textbf{2} (1995), 437--451.
@@ -1181,7 +1188,7 @@ Finite Terms}, Springer Monographs in Math., Springer, 2014.
 \bibitem{KN74} L.~Kuipers and H.~Niederreiter, \emph{Uniform Distribution of Sequences}, Wiley, New York, 1974.
 
 \bibitem{Laczkovich} M.~Laczkovich, The removal of $\pi$ from some undecidable problems involving elementary functions,
-  \emph{Proc. Amer. Math. Soc.} \textbf{131} (2003), 2235--2240. \unsure{pages from memory; check}
+  \emph{Proc. Amer. Math. Soc.} \textbf{131} (2003), 2235--2240.
 
 \bibitem{Leibman05} A.~Leibman, Pointwise convergence of ergodic averages for polynomial sequences of translations on
   a nilmanifold, \emph{Ergodic Theory Dynam. Systems} \textbf{25} (2005), 201--213.
@@ -1193,7 +1200,7 @@ Finite Terms}, Springer Monographs in Math., Springer, 2014.
   Certified Programs and Proofs (CPP 2020)}, 367--381.
 
 \bibitem{Mazzanti} S.~Mazzanti, Plain bases for classes of primitive recursive functions,
-  \emph{Math. Logic Quart.} \textbf{48} (2002), 93--104. \unsure{pages from memory; check}
+  \emph{Math. Logic Quart.} \textbf{48} (2002), 93--104.
 
 \bibitem{AeqB} M.~Petkov\v{s}ek, H.~S. Wilf and D.~Zeilberger, \emph{$A=B$}, A K Peters, Wellesley, MA, 1996.
 
