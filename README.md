@@ -19,23 +19,25 @@ Let H_n = 1 + 1/2 + ⋯ + 1/n. This repository contains
 
 ## What is proved in Lean
 
+Theorem numbers refer to the paper. The Lean file names follow an earlier numbering: `TheoremA`, `TheoremC`, `TheoremD` and `TheoremE*` are Theorems 4.1, 7.2, 6.1 and 7.5.
+
 | Result | Lean name | File |
 |---|---|---|
-| **Theorem 1.** No function built from x and real constants with +, −, ×, ÷, real m-th roots, exp and log, and defined on a half-line, equals H_n at every large integer n. | `HarmonicLE.harmonic_no_LE_closed_form` (statement: `HarmonicLE.Theorem1Statement`) | `proofs/Theorem1.lean` |
-| **Theorem A′.** The same holds even if the formula may use extra sub-formulas whose values along the integers are eventually finitely many (signs, binary digits, comparisons, digit-reading trig tricks). | `HarmonicLE.TheoremA.harmonic_not_LE_with_finite_parts` | `proofs/TheoremA.lean` |
-| **Sharpness.** Allowing arctan(tan x) at large arguments gives an explicit 205-symbol formula equal to H_n for every n ≥ 1. | `HarmonicArctan.formula_eq_harmonic`, `HarmonicArctan.formula_eq_sum` | `proofs/HarmonicArctan.lean` |
-| **Theorem C.** A real formula num/den in x and log g₁(x), …, log g_r(x), where num, den and the g_i are built from x and real constants with +, −, ×, exp, sin and cos (log applied only to log-free expressions), cannot equal the sawtooth x − round(x) on more than 2^s consecutive teeth. Here s is the number of distinct vectors of zero orders of the g_i at the jump points. So no such formula is a general sawtooth gadget. An abstract form allows any entire A/B in place of num/den. | `TheoremC.no_sawtooth_formula`, `TheoremC.no_sawtooth`, `TheoremC.theoremC` | `proofs/TheoremC.lean` |
-| **Theorem D (spread angles).** Peel off the outermost sin/cos of a formula: f(n) = E(n, sin a_j(n), cos a_j(n)), with E exp–log–root. If the cluster set of the angle vector mod 2π is not contained in the formula's bad set (a definable set of lower dimension), f(n) ≠ H_n infinitely often. **Corollary:** for every real c, no exp–log–root formula in n, cos(2ⁿc), sin(2ⁿc) equals H_n for all large n. *Conditional:* the two o-minimality facts for ℝ_{𝒢,exp} (O1 `Tame1`, O2 bad-set bound) are explicit hypotheses. | `HarmonicLE.TheoremD.theoremD`, `theoremD_finite`, `theoremD_dimH`, `harmonic_not_sin_two_pow` | `proofs/TheoremD.lean` |
-| **Theorem E (any nesting depth).** A real formula with r logarithms follows at most 2^r different analytic pieces, so it is never a sawtooth. Core (Steps 1–4, the mirror-path 2-torsion count) on an abstract path system whose fields are the analytic inputs; the log-depth-one case with bound 2^r is unconditional. | `TheoremE.PathSystem.theoremE`, `TheoremE.ShiftSystem.theoremE`, `TheoremE1.theoremE1`, `TheoremE1.no_sawtooth_E1` | `proofs/TheoremECore.lean`, `proofs/TheoremE1.lean` |
-| No rational function P(n)/Q(n) equals H_n for all n ≥ 1. | `harmonic_not_rational_function` | `proofs/NoRational.lean` |
+| **Theorem 1.1.** No function built from x and real constants with +, −, ×, ÷, real m-th roots, exp and log, and defined on a half-line, equals H_n at every large integer n. | `HarmonicLE.harmonic_no_LE_closed_form` (statement: `HarmonicLE.Theorem1Statement`) | `proofs/Theorem1.lean` |
+| **Theorem 4.1.** The same holds even if the formula may use extra sub-formulas whose values along the integers are eventually finitely many (signs, binary digits, comparisons, digit-reading trig tricks). | `HarmonicLE.TheoremA.harmonic_not_LE_with_finite_parts` | `proofs/TheoremA.lean` |
+| **Theorem 5.1 (sharpness).** Allowing arctan(tan x) at large arguments gives an explicit 205-symbol formula equal to H_n for every n ≥ 1. | `HarmonicArctan.formula_eq_harmonic`, `HarmonicArctan.formula_eq_sum` | `proofs/HarmonicArctan.lean` |
+| **Theorem 7.2.** A real formula num/den in x and log g₁(x), …, log g_r(x), where num, den and the g_i are built from x and real constants with +, −, ×, exp, sin and cos (log applied only to log-free expressions), cannot equal the sawtooth x − round(x) on more than 2^s consecutive teeth. Here s is the number of distinct vectors of zero orders of the g_i at the jump points. So no such formula is a general sawtooth gadget. An abstract form allows any entire A/B in place of num/den. | `TheoremC.no_sawtooth_formula`, `TheoremC.no_sawtooth`, `TheoremC.theoremC` | `proofs/TheoremC.lean` |
+| **Theorem 6.1 (spread angles).** Peel off the outermost sin/cos of a formula: f(n) = E(n, sin a_j(n), cos a_j(n)), with E exp–log–root. If the cluster set of the angle vector mod 2π is not contained in the formula's bad set (a definable set of lower dimension), f(n) ≠ H_n infinitely often. **Corollary 6.3:** for every real c, no exp–log–root formula in n, cos(2ⁿc), sin(2ⁿc) equals H_n for all large n. *Conditional:* the two o-minimality facts for ℝ_{𝒢,exp} (O1 `Tame1`, O2 bad-set bound) are explicit hypotheses. | `HarmonicLE.TheoremD.theoremD`, `theoremD_finite`, `theoremD_dimH`, `harmonic_not_sin_two_pow` | `proofs/TheoremD.lean` |
+| **Theorem 7.5 (any nesting depth).** A real formula with r logarithms follows at most 2^r different analytic pieces, so it is never a sawtooth. Core (Steps 1–4, the mirror-path 2-torsion count) on an abstract path system whose fields are the analytic inputs; the log-depth-one case with bound 2^r is unconditional. | `TheoremE.PathSystem.theoremE`, `TheoremE.ShiftSystem.theoremE`, `TheoremE1.theoremE1`, `TheoremE1.no_sawtooth_E1` | `proofs/TheoremECore.lean`, `proofs/TheoremE1.lean` |
+| **Proposition 3.2.** No rational function P(n)/Q(n) equals H_n for all n ≥ 1. | `harmonic_not_rational_function` | `proofs/NoRational.lean` |
 | H_n = A(n)/n! with A(n) = n·A(n−1) + (n−1)!, and A(n) is the Stirling number [n+1, 2]. | `Hfrac_eq`, `A_eq_stirling`, `Hfrac_stirling` | `proofs/Harmonic.lean` (plain Lean, no Mathlib) |
 
-### How the proof of Theorem 1 is split up
+### How the proof of Theorem 1.1 is split up
 
 | File | Contents |
 |---|---|
 | `proofs/LEFormula.lean` | Syntax of exp–log–root formulas (`Formula`), their partial evaluation (`Formula.eval : ℝ → Option ℝ`), "defined on a half-line" (`DefinedNearTop`), and the statement `Theorem1Statement`. |
-| `proofs/Skeleton.lean` | Theorem 1 from four named facts F1, F3, F4a, F4b (shift argument, zeros at integers ⇒ identity on a half-line, periodic + limit ⇒ constant). ψ is the real part of Mathlib's `Complex.digamma`. |
+| `proofs/Skeleton.lean` | Theorem 1.1 from four named facts F1, F3, F4a, F4b (shift argument, zeros at integers ⇒ identity on a half-line, periodic + limit ⇒ constant). ψ is the real part of Mathlib's `Complex.digamma`. |
 | `proofs/Hardy.lean` | F1: exp–log–root functions lie in a Hardy field (eventual sign), proved by induction on formulas. |
 | `proofs/DA.lean` | F3: every exp–log–root function is differentially algebraic (transcendence degree argument). |
 | `proofs/DigammaLimit.lean` | F4a: ψ(x+1) − log x → 0. |
