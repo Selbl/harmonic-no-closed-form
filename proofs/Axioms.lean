@@ -9,6 +9,9 @@ import Theorem1
 import TheoremA
 import HarmonicArctan
 import TheoremC
+import TheoremD
+import TheoremECore
+import TheoremE1
 
 #print axioms harmonic_not_rational_function
 #print axioms HarmonicLE.harmonic_no_LE_closed_form
@@ -18,3 +21,11 @@ import TheoremC
 #print axioms TheoremC.theoremC
 #print axioms TheoremC.no_sawtooth
 #print axioms TheoremC.no_sawtooth_formula
+#print axioms HarmonicLE.TheoremD.theoremD
+#print axioms HarmonicLE.TheoremD.theoremD_finite
+#print axioms HarmonicLE.TheoremD.theoremD_dimH
+#print axioms HarmonicLE.TheoremD.harmonic_not_sin_two_pow
+#print axioms TheoremE.ShiftSystem.theoremE
+#print axioms TheoremE.PathSystem.theoremE
+#print axioms TheoremE1.theoremE1
+#print axioms TheoremE1.no_sawtooth_E1
