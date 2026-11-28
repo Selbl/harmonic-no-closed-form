@@ -13,6 +13,8 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{theoremA}{Theorem}
 \renewcommand{\thetheoremA}{A\ensuremath{'}}
+\newtheorem{theoremC}{Theorem}
+\renewcommand{\thetheoremC}{C}
 \newtheorem{lemma}{Lemma}
 \newtheorem{proposition}{Proposition}
 \newtheorem{corollary}{Corollary}
@@ -93,6 +95,9 @@ integer, even if it differs from $\psi(x+1)+\gamma$ elsewhere.
   $H_n$ for every $n\ge1$. Formalized in Lean.
 \item \textbf{Theorem~\ref{thm:sin2n}.} Partial results for formulas that may use $\sin(2^nc)$, $\cos(2^nc)$.
   Proof sketch, independently reviewed, not formalized.
+\item \textbf{Theorem~\ref{thm:C}.} Real formulas built freely from $\sin,\cos,\exp,\div$ and any constants, with $\log$
+  applied only to log-free expressions, cannot follow the sawtooth through more than $2^s$ teeth, where $s$ depends on the
+  formula. So no such formula is a sawtooth gadget. Formalized in Lean.
 \item \textbf{Section~\ref{sec:search}.} Exhaustive searches for short formulas, including floor, $\arctan$ and $\sin$.
 \item \textbf{Section~\ref{sec:open}.} Open problems.
 \end{enumerate}
@@ -110,7 +115,7 @@ which was not exhaustive, and we would not be surprised if the statement were kn
 We believe the following are new: the full formalization in Lean (which includes a formal proof of H\"older's theorem
 for $\psi$ and of Hardy's theorem for an inductive class of formulas), the finitely-valued extension
 (Theorem~\ref{thm:A}), the explicit formula with its formal proof (Theorem~\ref{thm:arctan}), and the results on
-$\sin(2^nc)$. That arctan or a floor function allows closed forms for very general integer sequences is well known
+$\sin(2^nc)$, and Theorem~\ref{thm:C} with its formal proof. That arctan or a floor function allows closed forms for very general integer sequences is well known
 (see Remark~\ref{rem:known-loophole}); the contribution of Section~\ref{sec:sharp} is a short explicit formula and a formal proof.
 
 \section{Setting and classical facts}\label{sec:setting}
@@ -438,6 +443,82 @@ impossible, but have no proof. This class gives no upper bound either: it reads 
 position $n$ per step, while the formula of Section~\ref{sec:sharp} needs a sawtooth at $n$-dependent huge arguments.
 \end{remark}
 
+\section{Free nesting with log at depth one: no sawtooth}\label{sec:C}
+
+Theorem~\ref{thm:arctan} shows that a single sawtooth gadget, used at huge arguments, is enough for $H_n$. With the
+principal \emph{complex} logarithm such a gadget takes one line, using only the real constant $-1$: for real $x$ that is
+not a half-integer, $x-\operatorname{round}(x)=\operatorname{Log}\bigl(\exp(2\operatorname{Log}(-1)\,x)\bigr)/(2\operatorname{Log}(-1))$.
+Here we show that \emph{real} formulas in which $\log$ is applied only to log-free expressions cannot build one. This class
+is not weak. It contains $|g|=e^{\frac12\log g^2}$, $\operatorname{sign}(g)$, Heaviside steps, $|g|^c$, the square wave
+$(-1)^{\lfloor x\rfloor}=\sin(\pi x)\exp(-\tfrac12\log\sin^2(\pi x))$, and finite staircases.
+
+\begin{definition}\label{def:R1}
+A \emph{depth-one formula} on an open interval $J$ is
+$T(x)=\Phi\bigl(x,\log g_1(x),\dots,\log g_r(x)\bigr)$. Each $g_i$ is real-analytic on $J$ and extends holomorphically to
+a complex neighbourhood of $J$. For example, $g_i$ can be any log-free formula built from real constants, $+,-,\times$,
+$\exp$, $\sin$ and $\cos$, or a quotient of two such formulas. $\Phi$ is a log-free formula in $x,y_1,\dots,y_r$, and its
+constants may be any real numbers. $T$ is assumed defined on $J$ off a finite set $P$, so every $g_i>0$ on $J\setminus P$.
+The \emph{type} of $p\in P$ is the vector $(\operatorname{ord}_p g_1,\dots,\operatorname{ord}_p g_r)$.
+\end{definition}
+
+\begin{theoremC}\label{thm:C}
+Let $T$ be a depth-one formula on $J$, and let the nonzero types of the points of $P$ take at most $s$ values. Suppose that
+on $J\setminus P$ the formula $T$ agrees with a function that, on each of the pieces into which a finite set $Q\subset J$
+cuts $J$, is the restriction of a function holomorphic near $J$, and that these functions are pairwise distinct. Then
+$|Q|<2^s$. In particular $T$ follows the sawtooth $\saw{x}=x-\operatorname{round}(x)$ through at most $2^s$ consecutive
+teeth.
+\end{theoremC}
+
+\begin{proof}
+\emph{Crossing one point.} Let $p\in P$ have type $(o_1,\dots,o_r)$. Write $g_i(z)=(z-p)^{o_i}k_i(z)$ with $k_i>0$ on the
+real line near $p$. Continue $\log g_i$ from the left of $p$ to the right of $p$ along a small half-circle, passing above
+($\varepsilon=1$) or below ($\varepsilon=-1$). Then $\arg(z-p)$ changes by $-\varepsilon\pi$. So on the right the
+continued branch equals the real $\log g_i$ minus $i\pi\varepsilon o_i$.
+
+\emph{Cancelling block.} Suppose that for some choice of signs $\varepsilon_p$ on a block $p_{a+1},\dots,p_b$ of
+consecutive points, $\sum_p\varepsilon_p\,\operatorname{ord}_p g_i=0$ for every $i$. Continue each $\log g_i$ from the
+piece left of the block, passing each point on its chosen side. In a thin neighbourhood of the real segment the
+continuations are holomorphic, and on the piece right of the block they equal the real logarithms again. The continued
+$\Phi$ is holomorphic there, apart from a closed countable set coming from divisions inside $\Phi$. That set does not
+disconnect the neighbourhood, and it avoids the real line. So by the identity theorem $T$ on the right piece is the
+analytic continuation of $T$ on the left piece.
+
+\emph{Pigeonhole.} Let $S_j$ be the set of nonzero types that occur an odd number of times among the first $j$ points. If
+there are at least $2^s$ cut points, then two of the sets $S_j$ attached to different pieces coincide, say $S_a=S_b$. Pass
+the next point above if its type is not in the current set and below if it is. Then the signed sum over the block telescopes
+to $\sum_{t\in S_b}t-\sum_{t\in S_a}t=0$. By the previous step, $T$ on piece $b$ continues $T$ on piece $a$, so the two
+holomorphic functions agree, a contradiction.
+\end{proof}
+
+\begin{corollary}[no sawtooth gadget at log depth one]\label{cor:C}
+No depth-one formula whose log arguments are log-free and division-free equals $\saw{y}$ for all large real $y$ off the
+half-integers.
+\end{corollary}
+
+\begin{proof}
+For such $g_i$, the variable $x$ together with the exp, sin and cos subterms of $g_i$ is a trajectory of a polynomial
+vector field with $x'=1$, and $g_i$ is a polynomial on it. Gabrielov's multiplicity estimate~\cite[Thm.~1]{Gabrielov95}
+bounds the order of every zero of $g_i$ on such a trajectory by a constant that depends only on the formula, because this
+vector field never vanishes. So the number of types $s$ is bounded on every window, and Theorem~\ref{thm:C} applied to a
+window with $2^s$ teeth gives a contradiction.
+\end{proof}
+
+\begin{remark}[status and limits]\label{rem:C}
+Theorem~\ref{thm:C} is formalized in Lean (\lean{TheoremC.lean}, Section~\ref{sec:lean}) in two forms. The abstract form
+takes $\Phi=A/B$ with $A,B$ entire, takes $g_i=\prod_k(x-q_k)^{o_{k,i}}h_i$ with $h_i$ entire and positive on the window,
+and allows odd orders because Lean's $\log$ is $\log|\cdot|$. The formula form applies to num/den with division-free,
+log-free num, den and $g_i$, and bounds the number of teeth by $2^s$, with $s$ the number of distinct order vectors at the
+half-integers. Gabrielov's theorem is not needed there, since the orders appear in the bound. An independent review found
+the proof correct. It also found that the class does \emph{not} cover a log whose argument has a real singularity, such as
+$\log(2+\sin(1/\sin\pi x))$. There complex zeros accumulate at the singular point, and passing above it can shift the branch
+by any number of multiples of $2\pi i$. That case, log depth $\ge2$ (for example $\bigl||x|-1\bigr|$), and formulas that
+only need to be right at integers all remain open; see Question~\ref{q:nested}. Theorem~\ref{thm:C} says nothing about
+$H_n$ directly: a formula for $H_n$ only has to be right at the specific numbers it is evaluated at. What it does show is
+that no depth-one gadget can replace $\arctan\circ\tan$ in Theorem~\ref{thm:arctan} as a general sawtooth. The argument is
+monodromy bookkeeping in the spirit of Khovanskii's topological Galois theory~\cite{KhovanskiiTGT}. We did not find this
+statement in the literature, but our search was limited.
+\end{remark}
+
 \section{Computational searches}\label{sec:search}
 
 We searched exhaustively for short formulas. Size is the number of symbols in the expression tree.
@@ -461,10 +542,10 @@ formulas with moderate intermediate values) and $205$.
 
 \section{Formalization in Lean}\label{sec:lean}
 
-Theorems~\ref{thm:main}, \ref{thm:A} and~\ref{thm:arctan} and Proposition~\ref{prop:rational} are formalized in Lean~4
+Theorems~\ref{thm:main}, \ref{thm:A}, \ref{thm:arctan} and~\ref{thm:C} and Proposition~\ref{prop:rational} are formalized in Lean~4
 (v4.36.0)~\cite{Lean4} with Mathlib~\cite{Mathlib} (commit \texttt{fc4f59e}). There is no \texttt{sorry}, and
 \texttt{\#print axioms} reports only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. In total the
-development has about 4,100 lines.
+development has about 5,100 lines.
 
 \begin{center}
 \small
@@ -481,6 +562,7 @@ File & Content & Lines\\
 \lean{Theorem1.lean} & Theorem~\ref{thm:main}, no hypotheses (\lean{harmonic\_no\_LE\_closed\_form'}) & 35\\
 \lean{TheoremA.lean} & Theorem~\ref{thm:A} (\lean{harmonic\_not\_LE\_with\_finite\_parts}) & 498\\
 \lean{HarmonicArctan.lean} & Theorem~\ref{thm:arctan} (\lean{formula\_eq\_harmonic}) & 545\\
+\lean{TheoremC.lean} & Theorem~\ref{thm:C}: abstract form (\lean{theoremC}, \lean{no\_sawtooth}) and formula form (\lean{no\_sawtooth\_formula}); imports only Mathlib & 969\\
 \lean{NoRational.lean} & Proposition~\ref{prop:rational} & 79\\
 \lean{Harmonic.lean} & $A(n)$ recurrence, $H_n=A(n)/n!$, $A(n)=\stir{n+1}2$ (plain Lean 4.15) & 74\\
 \bottomrule
@@ -505,11 +587,17 @@ assumes the formula is defined on a half-line $[a,\infty)$; Theorem~\ref{thm:A} 
   polynomial relations with rational-germ coefficients, one of minimal degree and minimal number of top monomials is fixed by
   the shift; such a fixed relation is affine, giving $g-g(x+1)=\sum a_kr_k$ with $g$ rational, which telescoping and
   $z\to0^+$ rule out.
+\item \emph{Theorem~\ref{thm:C}.} Explicit branches $\log(\mp i\,w)\pm i\pi/2$ replace the slit domain. The identity
+  theorem is applied on three convex boxes per crossing (left, a half-box above or below, right). A finite set of ``open''
+  types drives the choice of signs, so the cancellation telescopes. In the formula form, Mathlib's
+  \lean{analyticOrderNatAt} gives the orders, and the zeros at the half-integers are factored out of each entire $g_i$
+  globally.
 \item \emph{Arctan formula.} Binomial digit reads, an inequality of Weierstrass type for the rounding of $4^nn!$, the
   Stirling digit~\eqref{eq:stirling} (reusing \lean{Harmonic.lean}), and $\arctan\tan(\pi(k+r))=\pi r$ for $|r|<\tfrac12$.
 \end{itemize}
 
-Theorem~\ref{thm:hardyfield}, Corollary~\ref{cor:E} and Theorem~\ref{thm:sin2n} are not formalized.
+Theorem~\ref{thm:hardyfield}, Corollary~\ref{cor:E}, Theorem~\ref{thm:sin2n} and the Gabrielov step of
+Corollary~\ref{cor:C} are not formalized.
 
 \section{Open problems}\label{sec:open}
 
@@ -527,7 +615,8 @@ formula in the class, and so does $H_n=\stir{n+1}2/n!$ \unsure{modulo checking t
 $x\bmod0$ and arities}. Conversely, Corollary~\ref{cor:sealed} shows that such a construction would have to use the
 continuous value of a trigonometric term at infinitely many arguments, not just finitely many signs or digits. The class
 can read any single binary digit at any position, compare integers, and compute $\{m/q\}$ for each fixed $q$; what is
-missing is exactly a remainder with a growing modulus. Our guess is that the answer is no, but we have neither a proof nor a
+missing is exactly a remainder with a growing modulus. Theorem~\ref{thm:C} answers the analogous question for a general
+sawtooth (correct at all large real arguments) when $\log$ is applied only to log-free expressions: there is none. Our guess is that the answer is no, but we have neither a proof nor a
 construction. Richardson~\cite{Richardson} and Laczkovich~\cite{Laczkovich} show that zero-testing is undecidable for
 closely related term classes; they simulate the integers with $\sin(\pi x)$ but do not build an exact floor, and
 undecidability does not settle the question in either direction. Unlike in the exp--log case, real-variable tools fail here,
@@ -585,6 +674,9 @@ AI-run adversarial reviews, which are not a substitute for expert refereeing.
 \bibitem{Bourbaki} N.~Bourbaki, \emph{Fonctions d'une variable r\'eelle}, Chapitre V, Appendice, Hermann, Paris.
   \unsure{edition and year to fill in}
 
+\bibitem{Gabrielov95} A.~Gabrielov, Multiplicities of zeroes of polynomials on trajectories of polynomial vector fields
+and bounds on degree of nonholonomy, \emph{Math. Res. Lett.} \textbf{2} (1995), 437--451.
+
 \bibitem{Gosper} R.~W. Gosper, Decision procedure for indefinite hypergeometric summation,
   \emph{Proc. Natl. Acad. Sci. USA} \textbf{75} (1978), 40--42.
 
@@ -599,6 +691,9 @@ AI-run adversarial reviews, which are not a substitute for expert refereeing.
 \bibitem{Karr} M.~Karr, Summation in finite terms, \emph{J. ACM} \textbf{28} (1981), 305--350.
 
 \bibitem{Khovanskii} A.~G. Khovanski\u{\i}, \emph{Fewnomials}, Transl. Math. Monographs~88, Amer. Math. Soc., 1991.
+
+\bibitem{KhovanskiiTGT} A.~Khovanskii, \emph{Topological Galois Theory: Solvability and Unsolvability of Equations in
+Finite Terms}, Springer Monographs in Math., Springer, 2014.
 
 \bibitem{Laczkovich} M.~Laczkovich, The removal of $\pi$ from some undecidable problems involving elementary functions,
   \emph{Proc. Amer. Math. Soc.} \textbf{131} (2003), 2235--2240. \unsure{pages from memory; check}
