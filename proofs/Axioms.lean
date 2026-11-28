@@ -1,5 +1,5 @@
 /-
-  Run with `lake env lean Axioms.lean` after `lake build`.
+  Run with `lake env lean proofs/Axioms.lean` (from the repository root) after `lake build`.
   Prints the axioms each main theorem depends on. Expected for every line:
     [propext, Classical.choice, Quot.sound]
   (Lean's three standard axioms; no `sorryAx`, no extra axioms.)
