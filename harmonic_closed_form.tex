@@ -1,0 +1,636 @@
+\documentclass[11pt]{amsart}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amssymb,amsmath,amsthm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{theoremA}{Theorem}
+\renewcommand{\thetheoremA}{A\ensuremath{'}}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{question}{Question}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\saw}[1]{\langle #1\rangle}
+\newcommand{\stir}[2]{\genfrac{[}{]}{0pt}{}{#1}{#2}}
+\newcommand{\lean}[1]{\texttt{#1}}
+% Marks for the author: claims that are not fully verified
+\newcommand{\unsure}[1]{\textcolor{red!70!black}{[#1]}}
+
+\title[No exp--log closed form for the harmonic numbers]{The harmonic numbers have no exp--log closed form:\\
+a machine-checked proof, its extensions, and an explicit formula showing sharpness}
+
+\author{Stefan Elbl Droguett}
+\date{Draft of 28 November 2026}
+
+\begin{document}
+
+\begin{abstract}
+Let $H_n = 1 + \tfrac12 + \dots + \tfrac1n$. We prove that no function built from the variable, real constants,
+$+,-,\times,\div$, real roots, $\exp$ and $\log$ agrees with $H_n$ at all large integers $n$. The proof combines
+Hardy's theorem that such functions form a Hardy field, the elementary asymptotics of the digamma function, and
+H\"older's theorem that $\Gamma$ satisfies no algebraic differential equation. The whole argument, including Hardy's
+theorem and H\"older's theorem, has been formalized in Lean~4 with Mathlib and depends only on Lean's standard axioms.
+We extend the result in two directions. First, it holds for every Hardy field that contains $\log x$, is closed under
+$x\mapsto x\pm1$ and consists of differentially algebraic germs, in particular for Boshernitzan's class $E$.
+Second, it survives the insertion of arbitrary sub-formulas that take only finitely many values along the integers
+(signs, binary digits, comparisons, and digit-reading trigonometric tricks); this version is also formalized.
+The results are sharp: allowing the single additional function $x\mapsto\arctan(\tan x)$ at large arguments gives an
+explicit formula for $H_n$ with 205 symbols, which we prove correct in Lean for all $n\ge1$. We also treat formulas
+that may use $\sin(2^n c)$ and $\cos(2^n c)$ for one constant $c$, settle most cases negatively, report exhaustive searches
+showing that no formula with at most nine symbols works in a grammar containing floor, $\arctan$ and $\sin$, and list
+open problems, chief among them whether freely nested real $\sin$, $\exp$ and $\log$ can produce a sawtooth.
+\end{abstract}
+
+\maketitle
+\begin{center}\textcolor{red}{\large\bfseries AI Generated -- Waiting for Human Review}\end{center}
+
+\section{Introduction}
+
+Does the harmonic number $H_n$ have a closed form? The answer depends on what ``closed form'' means, and this paper
+tries to answer the question for as wide a meaning as we can, and to say exactly where the answer changes from no to yes.
+
+\subsection*{The discrete question}
+If a closed form means a hypergeometric term, or a finite linear combination of them, the answer is classical and
+negative. Gosper's algorithm~\cite{Gosper} decides whether a hypergeometric term has a hypergeometric antidifference and
+returns none for $1/k$. Petkov\v{s}ek's algorithm extends this to linear combinations of hypergeometric
+terms~\cite{AeqB}. In Karr's theory of $\Pi\Sigma$ difference fields~\cite{Karr}, adjoining $H_n$ to $\mathbb{Q}(n)$ is a genuine
+$\Sigma$-extension.
+
+\subsection*{The continuous question}
+The digamma function $\psi=\Gamma'/\Gamma$ interpolates the harmonic numbers:
+\[
+  H_n = \psi(n+1)+\gamma, \qquad \gamma = 0.5772\ldots
+\]
+The interpolation is far from unique, since any function that vanishes on the integers, such as $\sin(\pi x)h(x)$, can be
+added. So the natural question is whether some formula built from familiar functions agrees with $H_n$ at every large
+integer, even if it differs from $\psi(x+1)+\gamma$ elsewhere.
+
+\subsection*{Results}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Theorem~\ref{thm:main}.} No exp--log--root formula (Hardy's LE functions) agrees with $H_n$ at all large
+  integers. Fully formalized in Lean (Section~\ref{sec:lean}).
+\item \textbf{Theorem~\ref{thm:hardyfield} and Corollary~\ref{cor:E}.} The same for any Hardy field with three simple
+  closure properties, in particular Boshernitzan's class $E$~\cite{Bosh81,Bosh82}.
+\item \textbf{Theorem~\ref{thm:A}.} The same for LE formulas into which arbitrary sequences that are eventually
+  finitely valued are substituted. This covers every trick that reads a bounded number of signs or digits, however
+  those are computed. Formalized in Lean.
+\item \textbf{Theorem~\ref{thm:arctan}.} Sharpness: with $\arctan(\tan x)$ added, an explicit 205-symbol formula equals
+  $H_n$ for every $n\ge1$. Formalized in Lean.
+\item \textbf{Theorem~\ref{thm:sin2n}.} Partial results for formulas that may use $\sin(2^nc)$, $\cos(2^nc)$.
+  Proof sketch, independently reviewed, not formalized.
+\item \textbf{Section~\ref{sec:search}.} Exhaustive searches for short formulas, including floor, $\arctan$ and $\sin$.
+\item \textbf{Section~\ref{sec:open}.} Open problems.
+\end{enumerate}
+
+\subsection*{Relation to prior work, and what is new}
+All ingredients of Theorem~\ref{thm:main} are classical: Hardy~\cite{Hardy12}, H\"older~\cite{Holder}, and
+Boshernitzan~\cite{Bosh81,Bosh82,Bosh84}. Boshernitzan's work is particularly close. His 1984
+paper~\cite[Cor.~3.9]{Bosh84} contains the argument of Steps~3--4 of our proof (two solutions of a difference equation
+differ by a periodic function, which has a limit only if it is constant), and \cite[Ex.~3.12]{Bosh84} shows that
+$\psi'\notin E$, so that $\psi\notin E$ is already in print. The step we did not find in the literature is the first one:
+agreement with $H_n$ \emph{at the integers only} forces the functional equation $f(x+1)-f(x)=1/(x+1)$ on a whole
+half-line. We did not find Theorem~\ref{thm:main} stated anywhere. This claim rests only on our own literature search,
+which was not exhaustive, and we would not be surprised if the statement were known to experts.
+
+We believe the following are new: the full formalization in Lean (which includes a formal proof of H\"older's theorem
+for $\psi$ and of Hardy's theorem for an inductive class of formulas), the finitely-valued extension
+(Theorem~\ref{thm:A}), the explicit formula with its formal proof (Theorem~\ref{thm:arctan}), and the results on
+$\sin(2^nc)$. That arctan or a floor function allows closed forms for very general integer sequences is well known
+(see Remark~\ref{rem:known-loophole}); the contribution of Section~\ref{sec:sharp} is a short explicit formula and a formal proof.
+
+\section{Setting and classical facts}\label{sec:setting}
+
+All functions are real-valued and, unless said otherwise, considered as germs at $+\infty$: two functions are identified
+if they agree on some half-line $(b,\infty)$.
+
+\begin{definition}[LE formulas]
+LE formulas in one variable $x$ are built from $x$ and arbitrary real constants with $u+v$, $u\cdot v$, $-u$, $1/u$,
+$\exp u$, $\log u$ and real $m$-th roots $\sqrt[m]{u}$ ($m\ge1$ a fixed integer; odd roots of negative numbers are
+allowed). They are evaluated as partial functions: $1/u$ needs $u\neq0$, $\log u$ needs $u>0$, even roots need $u\ge0$.
+An \emph{LE function} is the value of an LE formula that is defined on some half-line $[a,\infty)$.
+\end{definition}
+
+This is the class formalized in \lean{LEFormula.lean}. It is contained in Hardy's class $L$~\cite{Hardy12,HardyOrders},
+which also allows arbitrary real algebraic functions; Theorem~\ref{thm:main} holds for all of $L$ by
+Corollary~\ref{cor:E}, since $L\subset E$ \cite[Thm.~6.1(5)]{Bosh81}.
+
+\begin{definition}
+A \emph{Hardy field} is a field of germs of $C^1$ functions closed under differentiation. A function $y$ is
+\emph{differentially algebraic} (DA) if $P(x,y,y',\dots,y^{(m)})=0$ for some nonzero real polynomial $P$; otherwise it is
+\emph{hypertranscendental}.
+\end{definition}
+
+In a Hardy field every nonzero element is eventually nonzero (it has an inverse), and every element is eventually
+monotone (its derivative is eventually of one sign), so it has a limit in $[-\infty,+\infty]$~\cite{Bourbaki,Rosenlicht}.
+The proof uses the following facts.
+
+\begin{enumerate}[label=(F\arabic*),leftmargin=*]
+\item \label{F1} (Hardy~\cite{Hardy12}) The germs of LE functions form a Hardy field. In the form we use: every LE formula
+  defined on a half-line is eventually $=0$, eventually $>0$, or eventually $<0$.
+\item \label{F2} (Shifts) If $f$ is LE, so is $f(x+c)$ for every real $c$.
+\item \label{F3} (LE implies DA) Every LE function is DA. Write the formula as a tower $x,u_1,\dots,u_k$ where each
+  $u_i$ is $\exp$, $\log$ or an algebraic function of earlier entries. Each $u_i'$ lies in $\R(x,u_1,\dots,u_k)$, a
+  differential field of transcendence degree at most $k+1$, so $f,f',\dots,f^{(k+1)}$ are algebraically dependent.
+\item \label{F4} (H\"older~\cite{Holder}; see also~\cite{BankKaufman,Rubel}) $\Gamma$ is not DA, and hence neither is
+  $\psi$: if $\psi$ were DA, adjoining $\Gamma$ with $\Gamma'=\psi\Gamma$ would raise the transcendence degree by at most one.
+\item \label{F5} (Digamma) $\psi(x+1)-\psi(x)=1/x$ for $x>0$, $\psi(n+1)+\gamma=H_n$, and $\psi(x+1)-\log x\to0$ as
+  $x\to+\infty$.
+\end{enumerate}
+
+In the Lean development, \ref{F4} is split into \textup{(F4a)} $\psi(x+1)-\log x\to0$, proved from the log-convexity of
+$\Gamma$ via $\log x\le\psi(x+1)\le\log(x+1)$, and \textup{(F4b)} $\psi$ is not DA near $+\infty$, proved by a shift-operator
+argument (Section~\ref{sec:lean}).
+
+\section{The main theorem}\label{sec:main}
+
+\begin{theorem}\label{thm:main}
+Let $f$ be an LE function. Then $f(n)\neq H_n$ for infinitely many positive integers $n$.
+\end{theorem}
+
+\begin{proof}
+Suppose $f(n)=H_n$ for every integer $n\ge N$, and let $\varphi(x)=\psi(x+1)+\gamma$.
+\begin{enumerate}[label=\textit{Step \arabic*.},leftmargin=*]
+\item \emph{Shift.} Let $g(x)=f(x+1)-f(x)-1/(x+1)$. By \ref{F2}, $g$ is LE.
+\item \emph{Zeros force an identity.} For $n\ge N$, $g(n)=H_{n+1}-H_n-1/(n+1)=0$, so $g$ has arbitrarily large zeros.
+  By \ref{F1} a nonzero LE germ is eventually nonzero, so $g$ vanishes on a half-line:
+  $f(x+1)-f(x)=1/(x+1)$ for all $x\ge b$.
+\item \emph{Periodic difference.} By \ref{F5}, $\varphi$ satisfies the same equation, so $p=f-\varphi$ satisfies
+  $p(x+1)=p(x)$ for $x\ge b$. Being continuous and $1$-periodic, $p$ is bounded.
+\item \emph{The difference is constant.} The function $f(x)-\log x$ is LE, so by \ref{F1} it has a limit
+  $L\in[-\infty,+\infty]$. By \ref{F5}, $\varphi(x)-\log x\to\gamma$. So $p(x)\to L-\gamma$, which is finite because $p$ is
+  bounded. For fixed $t\ge b$, $p(t)=p(t+k)$ for all $k\in\N$; letting $k\to\infty$ gives $p(t)=L-\gamma$. So $p\equiv c$.
+\item \emph{Contradiction.} Now $\psi(x)=f(x-1)-\gamma-c$ on a half-line, and the right side is LE by \ref{F2}, hence DA
+  by \ref{F3}. The expression $P(x,\psi,\dots,\psi^{(m)})$ is real-analytic on $(0,\infty)$ and vanishes on a half-line,
+  so it vanishes identically, and $\psi$ is DA in the global sense of H\"older's theorem, contradicting \ref{F4}.\qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{remark}
+The half-line hypothesis can be dropped: by Lemma~\ref{lem:dichotomy} below, an LE formula is either defined on a
+half-line or undefined on one, and the case $r=0$ of Theorem~\ref{thm:A} is Theorem~\ref{thm:main} for any LE formula.
+\end{remark}
+
+\subsection*{Two elementary companions}
+The special case of rational functions has a two-line proof, which we also formalized (\lean{NoRational.lean}).
+
+\begin{proposition}\label{prop:rational}
+There are no real polynomials $P,Q$ with $H_n=P(n)/Q(n)$ for all $n\ge1$.
+\end{proposition}
+
+\begin{proof}
+If $\deg P\le\deg Q$, then $P/Q$ has a finite limit while $H_n\ge\log(n+1)\to\infty$. If $\deg P>\deg Q$, then
+$P(n)/(nQ(n))$ stays away from $0$ while $H_n/n\le(1+\log n)/n\to0$.
+\end{proof}
+
+The explicit formula of Section~\ref{sec:sharp} uses a classical identity, which we formalized in plain Lean
+(\lean{Harmonic.lean}). Define $A(0)=0$ and $A(n)=n\,A(n-1)+(n-1)!$. Then adding $1/1+\dots+1/n$ by unreduced fraction
+addition gives exactly $A(n)/n!$, and $A(n)=\stir{n+1}{2}$, the unsigned Stirling number of the first kind. Equivalently,
+\begin{equation}\label{eq:stirling}
+  (B+1)(B+2)\cdots(B+n) = n! + \stir{n+1}{2}B + O(B^2) \quad\text{as a polynomial in } B,\qquad \stir{n+1}{2}=n!\,H_n.
+\end{equation}
+
+\section{Hardy fields and Boshernitzan's class \texorpdfstring{$E$}{E}}\label{sec:E}
+
+The proof of Theorem~\ref{thm:main} uses only three properties of the LE class.
+
+\begin{theorem}\label{thm:hardyfield}
+Let $K$ be a Hardy field such that \textup{(a)} $\log x\in K$, \textup{(b)} $f(x\pm1)\in K$ whenever $f\in K$, and
+\textup{(c)} every element of $K$ is DA. Then no $f\in K$ satisfies $f(n)=H_n$ for all large $n$.
+\end{theorem}
+
+\begin{proof}
+Repeat the proof inside $K$. Step~1 needs $1/(x+1)\in K$: differentiating $\log x$ gives $1/x$, and (b) gives
+$1/(x+1)$. Step~2 uses that $K$ is a Hardy field. Step~4 needs $f-\log x\in K$, by (a). Step~5 needs $\psi$ plus a
+constant to lie in $K$, by (b), and then (c) and analytic continuation. $K$ need not contain the real constants:
+substituting $y-\text{const}$ into a differential equation keeps its coefficients real.
+\end{proof}
+
+\begin{corollary}\label{cor:E}
+No function in Boshernitzan's class $E$ (in its $C^s$ or $C^\infty$ version) agrees with $H_n$ at all large integers.
+\end{corollary}
+
+\begin{proof}
+$E$ is the intersection of all maximal DCB-fields \cite[Def.~2.7]{Bosh81}. It is a Hardy field containing every LE
+function, closed under $\exp$, $\log$, integration, and composition with functions tending to $+\infty$
+\cite[Thms.~6.1 and 6.8]{Bosh81}; so (a) and (b) hold. Every element of $E$ is DA \cite[Thm.~14.3]{Bosh82} (announced in
+\cite[Thm.~10.1]{Bosh81}), which is (c).
+\end{proof}
+
+The DA theorem is stated for the $C^s$ and $C^\infty$ versions in~\cite{Bosh81} and without restriction in~\cite{Bosh82},
+so the analytic version appears to be covered too. $E$ contains, for example, $\sin(1/x)$ \cite[Cor.~8.3]{Bosh81},
+$\arctan x$, $\int e^{-t^2}\,dt$, and the inverse of $x\log x$ \cite[Prop.~8.5]{Bosh81}. Boshernitzan notes that
+$\Gamma\notin E$ \cite[\S10]{Bosh81}, and \cite[Ex.~3.12]{Bosh84} shows $\psi'=\sum_k(x+k)^{-2}\notin E$.
+His \cite[Thm.~5.1]{Bosh84} gives existence and uniqueness up to a constant for $F(x)-F(x+1)=f(x)$ in $\Delta_1$-perfect
+fields, for $f$ bounded by polynomials. The non-interpolation statement for $H_n$ itself does not appear in that paper.
+
+\begin{remark}
+For $n!$ the same argument, applied to $\log f-\log\Gamma(x+1)$, rules out LE and $E$ interpolants.
+\end{remark}
+
+\section{Formulas with finitely-valued parts}\label{sec:A}
+
+Many ``tricks'' for writing integer sequences as formulas read off signs or binary digits: for instance
+$\operatorname{sign}(y)=y/\sqrt{y^2}$ applied to $\sin(\pi(2a+1)/2^{j+1})$ gives the $j$-th binary digit of an integer $a$.
+These sub-formulas take finitely many values along the integers, whatever happens inside them. The next theorem shows
+that no amount of such information helps.
+
+An \emph{LE formula with $r$ holes} is an LE formula that may also contain symbols $\mathrm{hole}_1,\dots,\mathrm{hole}_r$,
+whose values are supplied separately.
+
+\begin{theoremA}\label{thm:A}
+Let $E$ be an LE formula with $r$ holes, and let $G_1,\dots,G_r\colon\N\to\R$ be sequences such that each $G_i(n)$ lies in a
+finite set $V_i$ for all large $n$. Then it is not true that $E(G_1(n),\dots,G_r(n);n)=H_n$ for all large $n$.
+No definedness hypothesis is needed.
+\end{theoremA}
+
+\begin{corollary}[trigonometric form]
+Let $f$ be a formula built from $x$, real constants, $+,\times,-,1/\cdot$, roots, $\exp$, $\log$, $\sin$ and $\cos$, with
+arguments of any size and any nesting. Suppose every occurrence of $\sin$ and $\cos$ lies inside one of finitely many
+sub-formulas $G_1,\dots,G_r$ (none inside another), each of which takes only finitely many values along the integers.
+Then $f(n)\neq H_n$ for infinitely many $n$.
+\end{corollary}
+
+\begin{proof}
+Where $f(n)$ is undefined, $f(n)\neq H_n$. Otherwise each $G_i(n)$ is defined and $f(n)=E(G(n);n)$, where $E$ is $f$ with
+the $G_i$ cut out as holes. Apply Theorem~\ref{thm:A}.
+\end{proof}
+
+The proof of Theorem~\ref{thm:A} needs three lemmas, all using only \ref{F1}, \ref{F3}, \textup{(F4a)} and \textup{(F4b)}.
+
+\begin{lemma}[definedness dichotomy]\label{lem:dichotomy}
+Every LE formula is either defined at every point of some $[a,\infty)$ or undefined at every point of some $[a,\infty)$.
+\end{lemma}
+
+\begin{proof}
+Induction on the formula. The cases $x$, constants, $+$, $\times$, $-$ and $\exp$ are immediate. For $1/u$, $\log u$ and
+$\sqrt[m]{u}$: if $u$ is eventually undefined, so is the result; if $u$ is defined on a ray, \ref{F1} makes $u$ eventually
+$=0$, $>0$ or $<0$, and in each case the result is eventually defined or eventually undefined.
+\end{proof}
+
+\begin{lemma}[period-$p$ version of Steps 2--5]\label{lem:period}
+There is no LE formula $e$ and integer $p\ge1$ with $e(t+p)=e(t)+\sum_{i=1}^p\frac{1}{t+i}$ for all real $t$ in some
+$[T,\infty)$.
+\end{lemma}
+
+\begin{proof}
+Take $T\ge0$. Applying $\psi(x+1)=\psi(x)+1/x$ $p$ times shows that $q(t)=e(t)-\psi(t+1)$ satisfies $q(t+p)=q(t)$.
+Suppose $q(x)<q(y)$ with $x,y\ge T$; let $c$ be the midpoint and $\delta=(q(y)-q(x))/2$. The LE formula
+$h(t)=e(t)-\log t-c$ is defined on a ray, and by \textup{(F4a)} $|\psi(t+1)-\log t|<\delta$ for large $t$. Then
+$h(x+kp)<0<h(y+kp)$ for all large $k$, so $h$ takes both signs arbitrarily far out, contradicting \ref{F1}. Hence $q\equiv C$,
+$\psi(t)=e(t-1)-C$ on a ray, and $\psi$ would be DA by \ref{F3}, contradicting \textup{(F4b)}.
+\end{proof}
+
+\begin{lemma}[finite-branch lemma]\label{lem:branch}
+There are no finitely many LE formulas $E_1,\dots,E_m$ and $N$ with $H_n\in\{E_1(n),\dots,E_m(n)\}$ for all $n\ge N$.
+\end{lemma}
+
+\begin{proof}
+Choose $k(n)$ with $E_{k(n)}(n)=H_n$. By Lemma~\ref{lem:dichotomy}, an eventually undefined $E_i$ is chosen only finitely
+often. For each pair $(i,j)$ the LE formula $D_{ij}(t)=E_j(t+1)-E_i(t)-1/(t+1)$ vanishes at $n$ whenever $k(n)=i$ and
+$k(n+1)=j$. By Lemma~\ref{lem:dichotomy} and \ref{F1}, $D_{ij}$ is eventually undefined, eventually $0$, or eventually
+nonzero; in the first and last cases the step $i\to j$ occurs only finitely often. Call $(i,j)$ \emph{good} if
+$D_{ij}=0$ on a ray. For $n\ge M$ every step is good. By pigeonhole, $k(n_1)=k(n_1+p)=k_0$ for some $n_1\ge M$, $p\ge1$.
+Chaining the $p$ good steps for real $u$ beyond a common bound $T$ gives
+$E_{k_0}(t+p)=E_{k_0}(t)+\sum_{i=1}^p\frac1{t+i}$ on $[T,\infty)$, contradicting Lemma~\ref{lem:period}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}]
+For each $\varepsilon\in V_1\times\dots\times V_r$ let $E_\varepsilon$ be $E$ with $\mathrm{hole}_i$ replaced by the
+constant $\varepsilon_i$; it is an LE formula. Evaluation is compositional, so $E(G(n);n)=E_{\varepsilon(n)}(n)$ with
+$\varepsilon(n)=(G_1(n),\dots,G_r(n))$ for large $n$. Lemma~\ref{lem:branch} applies to the finitely many $E_\varepsilon$.
+\end{proof}
+
+\begin{remark}
+(1) The same proof works if each $G_i(n)$ is one of finitely many LE functions of $n$ (for example $\cos(\pi n)e^n$):
+substitute those formulas instead of constants. This variant is not in the Lean file.
+(2) Extending Theorem~\ref{thm:A} to $n!$ is plausible but \unsure{not checked}: the chain gives
+$E(t+p)=(t+1)\cdots(t+p)E(t)$, and showing $E/\Gamma(t+1)$ constant needs a separate sign and growth argument.
+\end{remark}
+
+\begin{corollary}[the sawtooth cannot be sealed]\label{cor:sealed}
+Any formula of the kind in Section~\ref{sec:sharp} writes $H_n$ with $+,-,\times,\div$ and sawtooth or floor values at
+integer or rational inputs depending on $n$. If each sawtooth were computed by a formula whose trigonometric parts are
+finitely valued on the inputs actually used, the composite would contradict Theorem~\ref{thm:A}. So any such
+construction must use the continuous value of a trigonometric term whose argument takes infinitely many values.
+\end{corollary}
+
+\section{Sharpness: an explicit arctan formula}\label{sec:sharp}
+
+Theorem~\ref{thm:main} stops being true as soon as one adds a function that can build a sawtooth at large arguments.
+For $x$ not a half-integer let
+\[
+  \saw{x} = x-\operatorname{round}(x) = \tfrac1\pi\arctan(\tan\pi x)\in(-\tfrac12,\tfrac12).
+\]
+
+\begin{theorem}\label{thm:arctan}
+For every integer $n\ge1$, with
+\[
+  T=16^{n^3},\quad M=\tfrac14\,16^{n^2},\quad T_2=64^{n^3},\quad B=16^{n^2},
+\]
+\[
+  G=\Big\langle\frac{(T+1)^M}{T^{\,n+1}}\Big\rangle^{-1},\qquad F=G-\saw{G},\qquad
+  A=\frac{(T_2+1)^{B+n}}{T_2^{\,n}},\qquad Y=A-\saw{A},
+\]
+we have $F=4^n n!$, $Y\equiv\binom{B+n}{n}\pmod{T_2}$, and
+\[
+  H_n=\frac{B}{F}\,\Big\langle\frac{F(Y-1)}{B^2}\Big\rangle .
+\]
+Written out with $\pi$ folded into $F$ (put $g=\pi^2/\arctan\tan\big(\pi(T+1)^M/T^{n+1}\big)$ and $F'=g-\arctan\tan g=\pi F$):
+\[
+  H_n=\frac{16^{n^2}}{F'}\,\arctan\tan\!\Big(\frac{F'\,\big(A-\tfrac1\pi\arctan\tan(\pi A)-1\big)}{256^{n^2}}\Big).
+\]
+Fully expanded, this expression has 205 symbols when every number, variable, operation and function counts as one
+symbol and nothing is abbreviated (177 if $\arctan\tan(\cdot)$ counts as one symbol). It uses four sawtooths.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+(1) \emph{$n!$ digit.} By the binomial theorem $(T+1)^M=\sum_k\binom Mk T^k$, and for $k\le n$,
+$\binom Mk\le M^k/k!\le T/(4^n k!)<T/2$. So the fractional part of $(T+1)^M/T^{n+1}$ is $(C+\delta)/T$ with
+$C=\binom Mn$ and $0<\delta<1$; it is below $\tfrac12$, so $G=T/(C+\delta)$.
+(2) \emph{Rounding.} Since $T=4^nM^n$, $T/C$ lies in $[4^nn!,\,4^nn!(1+n^2/M))$, and $M=2^{4n^2-2}$ is far larger than
+$4^nn!\,n^2$; with the small correction from $\delta$ this gives $|G-4^nn!|<\tfrac12$, so $F=4^nn!$.
+(3) \emph{Binomial read.} The digits of $(T_2+1)^{B+n}$ in base $T_2$ below position $n$ are tiny, so
+$\saw A\in(0,\tfrac12)$ and $Y=\operatorname{round}(A)\equiv\binom{B+n}n\pmod{T_2}$.
+(4) \emph{Stirling digit.} By~\eqref{eq:stirling}, $n!\binom{B+n}{n}=n!+\stir{n+1}{2}B+QB^2$ with $Q\in\Z$. Hence
+$F(Y-1)/B^2=4^n\stir{n+1}2/B+\text{(integer)}$, the integer part including $F\,T_2(\cdots)/B^2$, an integer because
+$6n^3+2n\ge8n^2$. Since $0<4^n\stir{n+1}2/B<\tfrac12$, the last sawtooth returns $4^n\stir{n+1}{2}/B$, and multiplying by
+$B/F$ gives $\stir{n+1}2/n!=H_n$.
+(5) \emph{arctan form.} No argument is a half-integer, and $\arctan\tan(\pi x)=\pi\saw x$.
+\end{proof}
+
+\begin{remark}[verification]
+The theorem is proved in Lean for all $n\ge1$ (\lean{HarmonicArctan.lean}, theorem \lean{formula\_eq\_harmonic}), with the
+formula written out symbol for symbol. Independently, exact rational arithmetic confirms every step for $n=1,\dots,16$,
+literal big-integer evaluation confirms $n=1,2$, and a 3.3-million-bit evaluation of the arctan expression gives $1.5$ at
+$n=2$ with error below $10^{-46000}$. At $n=3$ the intermediate numbers have about $10^{13}$ bits, so the formula is of
+theoretical interest only.
+\end{remark}
+
+\begin{remark}[this loophole is known in principle]\label{rem:known-loophole}
+That $\arctan$, or the principal branch of the complex logarithm, gives closed forms for general integer sequences is
+well known: $\lfloor a/b\rfloor=u-\tfrac1\pi\arctan\tan(\pi u)$ with $u=a/b-\tfrac12+\tfrac1{2b}$ turns floor into
+arctan, and by Mazzanti's theorem~\cite{Mazzanti} every Kalm\'ar elementary function is a composition of a few simple
+arithmetic operations including integer division and $2^x$ \unsure{basis as summarized from our survey; check the exact list
+in~\cite{Mazzanti}}. Prunescu, Sauras-Altuzarra and Shunia~\cite{PSS} reduce the basis to $x+y$, $x\bmod y$ and $2^x$.
+What Theorem~\ref{thm:arctan} adds is a short explicit formula and a formal proof. The point for this paper is that the
+only non-LE ingredient is a sawtooth at huge arguments; the same works with $\arcsin(\sin\pi x)$.
+\end{remark}
+
+\section{Formulas with \texorpdfstring{$\sin(2^nc)$}{sin(2^n c)}}\label{sec:sin2n}
+
+Theorem~\ref{thm:main} excludes oscillation. Oscillating parts that vanish at the integers are harmless
+($f=A+\sum_k\sin(\pi kx)B_k$ has $f(n)=A(n)$), so the real question concerns oscillation that does not vanish at the
+integers. A natural test class uses the atoms $\sin(2^nc)$ and $\cos(2^nc)$, which read the binary digits of $c/2\pi$
+from position $n$ onward.
+
+Fix one constant $\beta$ and let $u_n=\cos(2^n\beta)$, $v_n=\sin(2^n\beta)$; rational multiples of $\beta$ are then
+polynomials in $u_n,v_n$. A formula in the class is $f(n)=\Phi(n,u_n,v_n)$, where $\Phi(t,u,v)$ is an exp--log--root
+formula in three real variables. Note that $\operatorname{sign}(v_n)$ reads one binary digit of $\beta/2\pi$ exactly, so any
+$0/1$ sequence is a formula in this class (with $\beta$ chosen accordingly); the class is therefore much stronger than one
+with $\sin(n)$. Set $\Psi(t,u,v)=\Phi(t+1,2u^2-1,2uv)-\Phi(t,u,v)-1/(t+1)$.
+
+\begin{theorem}[proof sketch; independently reviewed]\label{thm:sin2n}
+Suppose $\Phi(n,u_n,v_n)=H_n$ for all large $n$. Then for infinitely many $n$ the point $(u_n,v_n)$ lies in an open arc of
+the circle on which $\Psi(n,\cdot)\equiv0$ while $\Phi(n,\cdot)$ is non-constant. In particular each of the following is
+impossible:
+\begin{enumerate}[label=(\alph*)]
+\item for large $t$, $\Psi(t,\cdot)$ has only finitely many zeros on the circle (for instance $\Phi$ analytic in the atom
+  with $\Psi(t,\cdot)\not\equiv0$ on every component of its domain);
+\item $\Phi$ uses the atoms only through sign tests or comparisons (every ``read the next $K$ digits'' trick);
+\item $\beta/2\pi$ is rational.
+\end{enumerate}
+This holds for every $\beta$, including $\beta=1$.
+\end{theorem}
+
+\begin{proof}[Idea of proof]
+$\Phi$ is definable in $\R_{\exp}$, which is o-minimal by Wilkie's theorem~\cite{Wilkie}. The engine is an o-minimal
+finite-branch lemma: \emph{no finitely many $\R_{\exp}$-definable functions $E_1,\dots,E_m$ satisfy
+$H_n\in\{E_1(n),\dots,E_m(n)\}$ for all large $n$.} Its proof is that of Lemma~\ref{lem:branch}, with definable sets
+(finite unions of points and intervals) in place of \ref{F1}, and with the fact that unary definable functions are
+eventually DA (via Hardy fields of definable germs, or Wilkie and Khovanskii~\cite{Khovanskii}) in place of \ref{F3}.
+Cell decomposition~\cite{vdDries} of the zero set of $\Psi$ gives, over each large $t$, finitely many points and arcs with
+definable endpoints. In cases (a)--(c) the point $(u_n,v_n)$ is, for all large $n$, on one of finitely many definable
+branches $\zeta_i(t)$, so $H_n=\Phi(n,\zeta_{k(n)}(n))$ and the lemma applies.
+\end{proof}
+
+\begin{remark}[status]
+An independent adversarial review found no fatal error and judged cases (a)--(c) proved modulo standard facts of
+o-minimality (Wilkie's theorem, uniform finiteness, cell decomposition, Hardy fields of definable germs). This section is
+not formalized. Two cases remain open: \textup{(d)} one constant, with $\Phi$ non-analytic in the atom and satisfying an exact
+functional equation on a whole arc that the orbit keeps returning to (a closing-lemma argument handles the sub-case where
+the orbit stays away from arc endpoints); and \textup{(e)} several constants independent over $\mathbb{Q}$. We expect both to be
+impossible, but have no proof. This class gives no upper bound either: it reads only boundedly many digits near
+position $n$ per step, while the formula of Section~\ref{sec:sharp} needs a sawtooth at $n$-dependent huge arguments.
+\end{remark}
+
+\section{Computational searches}\label{sec:search}
+
+We searched exhaustively for short formulas. Size is the number of symbols in the expression tree.
+
+\begin{itemize}[leftmargin=*]
+\item \emph{Elementary grammar.} Leaves $n,1,2,3,\pi,e,\gamma$; operations $+,-,\times,\div,\wedge$, negation, inverse,
+  $\sqrt{\ }$, square, $\log$, $\exp$, $\sin$, $\cos$. Expressions were deduplicated by their values at $n=1,\dots,40$. All
+  expressions with at most 10 symbols were covered; a second run with $\pi n,\pi n/2,\pi n/3$ as single symbols covered size
+  9 fully and size 10 partially. The top 300 candidates of each run were rechecked at 60 digits for $n\le10^6$. None
+  matched; the best near-misses (about $0.17\%$ off) reproduce $\log n+\gamma+\frac1{2n}-\frac1{12n^2}$.
+\item \emph{Floor, arctan and doubling atoms.} The same grammar plus $\lfloor\cdot\rfloor$, $\arctan$, $\tan$, and atoms
+  $\sin$ and $\cos$ of $2^n,3^n,e^n,\pi^n$ computed exactly. No formula of at most 9 symbols equals $H_n$; size 10 was
+  partly searched, also without a hit. A control target, $\lfloor\sqrt n\rfloor+\frac12$, is found at size 6. The closest miss
+  is $\gamma+\log(n+\arctan\gamma)$, $0.19\%$ off.
+\end{itemize}
+
+\emph{Limitation.} The searches evaluate in double precision and require intermediate values below $10^9$ for $n\le40$.
+Formulas with huge intermediate values, such as the one in Theorem~\ref{thm:arctan}, are invisible to them except through
+the exact $\sin(b^n)$ atoms. So in the arctan class the minimal formula size is known only to lie between $10$ (for
+formulas with moderate intermediate values) and $205$.
+
+\section{Formalization in Lean}\label{sec:lean}
+
+Theorems~\ref{thm:main}, \ref{thm:A} and~\ref{thm:arctan} and Proposition~\ref{prop:rational} are formalized in Lean~4
+(v4.36.0)~\cite{Lean4} with Mathlib~\cite{Mathlib} (commit \texttt{fc4f59e}). There is no \texttt{sorry}, and
+\texttt{\#print axioms} reports only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. In total the
+development has about 4,100 lines.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lp{8.6cm}r@{}}
+\toprule
+File & Content & Lines\\
+\midrule
+\lean{LEFormula.lean} & LE formula syntax, partial evaluation, statement of Theorem~\ref{thm:main} & 99\\
+\lean{Skeleton.lean} & Theorem~\ref{thm:main} from named facts F1, F3, F4a, F4b & 300\\
+\lean{Hardy.lean} & F1: every LE formula defined on a half-line has an eventual sign & 782\\
+\lean{DA.lean} & F3: every LE formula is DA (transcendence degree inside the Hardy field) & 613\\
+\lean{DigammaLimit.lean} & F4a: $\psi(x+1)-\log x\to0$ & 91\\
+\lean{Holder.lean} & F4b: $\psi$ is not DA near $+\infty$ (H\"older) & 967\\
+\lean{Theorem1.lean} & Theorem~\ref{thm:main}, no hypotheses (\lean{harmonic\_no\_LE\_closed\_form'}) & 35\\
+\lean{TheoremA.lean} & Theorem~\ref{thm:A} (\lean{harmonic\_not\_LE\_with\_finite\_parts}) & 498\\
+\lean{HarmonicArctan.lean} & Theorem~\ref{thm:arctan} (\lean{formula\_eq\_harmonic}) & 545\\
+\lean{NoRational.lean} & Proposition~\ref{prop:rational} & 79\\
+\lean{Harmonic.lean} & $A(n)$ recurrence, $H_n=A(n)/n!$, $A(n)=\stir{n+1}2$ (plain Lean 4.15) & 74\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Design choices}
+Any real number may appear as a constant. Real $m$-th roots are primitive, including odd roots of negative numbers, so the
+class is not restricted to $\exp(\log u/m)$ with $u>0$. Evaluation is partial (\texttt{Option} $\mathbb{R}$). Theorem~\ref{thm:main}
+assumes the formula is defined on a half-line $[a,\infty)$; Theorem~\ref{thm:A} removes this hypothesis.
+
+\subsection*{Proof architecture}
+\begin{itemize}[leftmargin=*]
+\item \emph{Hardy's theorem (F1).} A structure \lean{IsHardy K}: a subring of $\R\to\R$ with constants, pointwise
+  inverses, closure under eventual equality and derivative, and an eventual-sign property. The key step adjoins a solution
+  of $y'=ay+b$ by induction on degree with an integrating factor; corollaries handle $x$, $\log$, $\exp$ and roots, and an
+  induction over formulas finishes.
+\item \emph{DA (F3).} Every LE formula is a rational function of a finite set $S$ of germs in a Hardy field, with
+  derivatives of elements of $S$ again rational in $S$. The quotient by eventually-zero germs is a domain, and Mathlib's
+  bound on transcendence degree makes $f,\dots,f^{(|S|)}$ dependent.
+\item \emph{H\"older (F4b).} Using the analytic complex digamma, $\psi^{(k)}(x+1)=\psi^{(k)}(x)+c_kx^{-1-k}$. Among
+  polynomial relations with rational-germ coefficients, one of minimal degree and minimal number of top monomials is fixed by
+  the shift; such a fixed relation is affine, giving $g-g(x+1)=\sum a_kr_k$ with $g$ rational, which telescoping and
+  $z\to0^+$ rule out.
+\item \emph{Arctan formula.} Binomial digit reads, an inequality of Weierstrass type for the rounding of $4^nn!$, the
+  Stirling digit~\eqref{eq:stirling} (reusing \lean{Harmonic.lean}), and $\arctan\tan(\pi(k+r))=\pi r$ for $|r|<\tfrac12$.
+\end{itemize}
+
+Theorem~\ref{thm:hardyfield}, Corollary~\ref{cor:E} and Theorem~\ref{thm:sin2n} are not formalized.
+
+\section{Open problems}\label{sec:open}
+
+\begin{question}[nested real trigonometry]\label{q:nested}
+Is there a formula built from real constants, $+,-,\times,\div$, real roots of fixed index, $\exp$, $\log$, $\sin$ and
+$\cos$, nested arbitrarily and with arguments that may grow (but with no inverse trigonometric functions and no complex
+logarithm), that equals $H_n$ for all large $n$? Equivalently for our purposes: can such formulas express the sawtooth
+$x-\lfloor x\rfloor$, or $x\bmod y$, on the relevant integer inputs?
+\end{question}
+
+By~\cite{PSS}, the Kalm\'ar elementary functions are exactly the closure of $x+y$, $x\bmod y$ and $2^x$ under
+composition. The class in Question~\ref{q:nested} already has $x+y$ and $2^x$, and $x\bmod y=y\{x/y\}$. Hence, if some
+formula in the class computes $x\bmod y$ on all positive integers, then every Kalm\'ar elementary function of $n$ has a
+formula in the class, and so does $H_n=\stir{n+1}2/n!$ \unsure{modulo checking the conventions of~\cite{PSS} for
+$x\bmod0$ and arities}. Conversely, Corollary~\ref{cor:sealed} shows that such a construction would have to use the
+continuous value of a trigonometric term at infinitely many arguments, not just finitely many signs or digits. The class
+can read any single binary digit at any position, compare integers, and compute $\{m/q\}$ for each fixed $q$; what is
+missing is exactly a remainder with a growing modulus. Our guess is that the answer is no, but we have neither a proof nor a
+construction. Richardson~\cite{Richardson} and Laczkovich~\cite{Laczkovich} show that zero-testing is undecidable for
+closely related term classes; they simulate the integers with $\sin(\pi x)$ but do not build an exact floor, and
+undecidability does not settle the question in either direction. Unlike in the exp--log case, real-variable tools fail here,
+since a formula can be changed off the integers without changing it at the integers, and $\R$ with $\sin$ is not
+o-minimal.
+
+\begin{question}[several constants]
+Can a formula using $\sin(2^nc_j)$, $\cos(2^nc_j)$ for several constants $c_1,\dots,c_J$ independent over $\mathbb{Q}$, mixed
+with exp, log and roots, equal $H_n$? Can the residual case (d) of Theorem~\ref{thm:sin2n} occur?
+\end{question}
+
+\begin{question}[formula size]
+What is the shortest formula for $H_n$ in the class with $\arctan\tan$? We know only the bounds $10$ (for moderate formulas)
+and $205$. Is there any nontrivial lower bound for formulas with huge intermediate values?
+\end{question}
+
+\begin{question}[one layer of trigonometry over LE]
+Can a formula in which every $\sin$ and $\cos$ has an LE argument, used in any smooth way, equal $H_n$? For linear
+arguments a sketch via equidistribution and Karr's $\Pi$-monomials suggests not \unsure{unchecked}; for general LE arguments
+this would need equidistribution of LE sequences modulo $2\pi$ in the spirit of Boshernitzan~\cite{Bosh94}.
+\end{question}
+
+\begin{question}[$n!$]
+Do Theorem~\ref{thm:A} and Theorem~\ref{thm:sin2n} hold for $n!$ in place of $H_n$?
+\end{question}
+
+\subsection*{An arithmetic constraint}
+Any interpolating formula must reproduce the arithmetic of $H_n$: for $n\ge2$, every prime $p\in(n/2,n]$ divides the
+denominator of $H_n$ exactly once, since $1/p$ is the only term with $p$ in its denominator. So the denominator is at least
+$e^{(1/2+o(1))n}$ and $H_n$ is never an integer for $n\ge2$. We have not turned this into an impossibility proof for any
+class.
+
+\subsection*{Note on preparation}
+\unsure{For the author to edit or remove.} The proofs, the Lean formalization and the searches were developed with
+substantial help from an AI assistant (Claude, Anthropic). All Lean statements were machine-checked as described in
+Section~\ref{sec:lean}; the paper proofs of Theorem~\ref{thm:A} and Theorem~\ref{thm:sin2n} were also checked by independent
+AI-run adversarial reviews, which are not a substitute for expert refereeing.
+
+\begin{thebibliography}{99}
+
+\bibitem{BankKaufman} S.~B. Bank and R.~Kaufman, A note on H\"older's theorem concerning the gamma function,
+  \emph{Math. Ann.} \textbf{232} (1978), 115--120.
+
+\bibitem{Bosh81} M.~Boshernitzan, An extension of Hardy's class $L$ of ``orders of infinity'',
+  \emph{J. Analyse Math.} \textbf{39} (1981), 235--255.
+
+\bibitem{Bosh82} M.~Boshernitzan, New ``orders of infinity'', \emph{J. Analyse Math.} \textbf{41} (1982), 130--167.
+
+\bibitem{Bosh84} M.~Boshernitzan, ``Orders of infinity'' generated by difference equations,
+  \emph{Amer. J. Math.} \textbf{106} (1984), 1067--1089.
+
+\bibitem{Bosh94} M.~Boshernitzan, Uniform distribution and Hardy fields, \emph{J. Analyse Math.} \textbf{62} (1994), 225--240.
+  \unsure{page numbers from memory; check}
+
+\bibitem{Bourbaki} N.~Bourbaki, \emph{Fonctions d'une variable r\'eelle}, Chapitre V, Appendice, Hermann, Paris.
+  \unsure{edition and year to fill in}
+
+\bibitem{Gosper} R.~W. Gosper, Decision procedure for indefinite hypergeometric summation,
+  \emph{Proc. Natl. Acad. Sci. USA} \textbf{75} (1978), 40--42.
+
+\bibitem{Hardy12} G.~H. Hardy, Properties of logarithmico-exponential functions,
+  \emph{Proc. London Math. Soc.} (2) \textbf{10} (1912), 54--90.
+
+\bibitem{HardyOrders} G.~H. Hardy, \emph{Orders of Infinity}, 2nd ed., Cambridge Tracts in Math.~12, Cambridge Univ. Press, 1924.
+
+\bibitem{Holder} O.~H\"older, \"Uber die Eigenschaft der Gammafunction keiner algebraischen Differentialgleichung zu
+  gen\"ugen, \emph{Math. Ann.} \textbf{28} (1887), 1--13.
+
+\bibitem{Karr} M.~Karr, Summation in finite terms, \emph{J. ACM} \textbf{28} (1981), 305--350.
+
+\bibitem{Khovanskii} A.~G. Khovanski\u{\i}, \emph{Fewnomials}, Transl. Math. Monographs~88, Amer. Math. Soc., 1991.
+
+\bibitem{Laczkovich} M.~Laczkovich, The removal of $\pi$ from some undecidable problems involving elementary functions,
+  \emph{Proc. Amer. Math. Soc.} \textbf{131} (2003), 2235--2240. \unsure{pages from memory; check}
+
+\bibitem{Lean4} L.~de~Moura and S.~Ullrich, The Lean 4 theorem prover and programming language, in
+  \emph{Automated Deduction -- CADE 28}, Lecture Notes in Comput. Sci. 12699, Springer, 2021, 625--635.
+
+\bibitem{Mathlib} The mathlib Community, The Lean mathematical library, in \emph{Proc. 9th ACM SIGPLAN Int. Conf. on
+  Certified Programs and Proofs (CPP 2020)}, 367--381.
+
+\bibitem{Mazzanti} S.~Mazzanti, Plain bases for classes of primitive recursive functions,
+  \emph{Math. Logic Quart.} \textbf{48} (2002), 93--104. \unsure{pages from memory; check}
+
+\bibitem{AeqB} M.~Petkov\v{s}ek, H.~S. Wilf and D.~Zeilberger, \emph{$A=B$}, A K Peters, Wellesley, MA, 1996.
+
+\bibitem{PSS} M.~Prunescu, L.~Sauras-Altuzarra and J.~M. Shunia, A minimal substitution basis for the Kalm\'ar elementary
+  functions, preprint, 2025, \href{https://arxiv.org/abs/2505.23787}{arXiv:2505.23787}.
+
+\bibitem{Richardson} D.~Richardson, Some undecidable problems involving elementary functions of a real variable,
+  \emph{J. Symbolic Logic} \textbf{33} (1968), 514--520.
+
+\bibitem{Rosenlicht} M.~Rosenlicht, Hardy fields, \emph{J. Math. Anal. Appl.} \textbf{93} (1983), 297--311.
+
+\bibitem{Rubel} L.~A. Rubel, A survey of transcendentally transcendental functions, \emph{Amer. Math. Monthly}
+  \textbf{96} (1989), 777--788.
+
+\bibitem{vdDries} L.~van den Dries, \emph{Tame Topology and o-minimal Structures}, London Math. Soc. Lecture Note Ser.~248,
+  Cambridge Univ. Press, 1998.
+
+\bibitem{Wilkie} A.~J. Wilkie, Model completeness results for expansions of the ordered field of real numbers by
+  restricted Pfaffian functions and the exponential function, \emph{J. Amer. Math. Soc.} \textbf{9} (1996), 1051--1094.
+
+\end{thebibliography}
+
+\end{document}
