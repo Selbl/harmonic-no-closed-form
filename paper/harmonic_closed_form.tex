@@ -8,6 +8,9 @@
 \usepackage{enumitem}
 \usepackage[margin=1.15in]{geometry}
 \usepackage{xcolor}
+\usepackage{etoolbox}
+% A little space between paragraphs inside proofs
+\AtBeginEnvironment{proof}{\setlength{\parskip}{5pt plus 2pt}}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
 
 \newtheorem{theorem}{Theorem}[section]
@@ -235,10 +238,14 @@ Let $K$ be a Hardy field such that \textup{(a)} $\log x\in K$, \textup{(b)} $f(x
 \end{theorem}
 
 \begin{proof}
-Repeat the proof of Theorem~\ref{thm:main} inside $K$. Step~1 needs $1/(x+1)\in K$: differentiating $\log x$ gives $1/x$,
-and (b) gives $1/(x+1)$. Step~2 uses that $K$ is a Hardy field. Step~4 needs $f-\log x\in K$, which holds by (a). Step~5
-needs $\psi$ plus a constant to lie in $K$, which holds by (b), and then uses (c) and analytic continuation. $K$ need not
-contain the real constants, since substituting $y-\text{const}$ into a differential equation keeps its coefficients real.
+Repeat the proof of Theorem~\ref{thm:main} inside $K$. The steps need the following.
+\begin{itemize}[leftmargin=*]
+\item Step~1 needs $1/(x+1)\in K$: differentiating $\log x$ gives $1/x$, and (b) gives $1/(x+1)$.
+\item Step~2 uses that $K$ is a Hardy field.
+\item Step~4 needs $f-\log x\in K$, which holds by (a).
+\item Step~5 needs $\psi$ plus a constant to lie in $K$, which holds by (b), and then uses (c) and analytic continuation.
+\end{itemize}
+$K$ need not contain the real constants, since substituting $y-\text{const}$ into a differential equation keeps its coefficients real.
 \end{proof}
 
 \begin{corollary}\label{cor:E}
@@ -717,7 +724,9 @@ Every LE formula is either defined at every point of some $[a,\infty)$ or undefi
 \end{lemma}
 
 \begin{proof}
-Induction on the formula. The cases $x$, constants, $+$, $\times$, $-$ and $\exp$ are immediate. For $1/u$, $\log u$ and
+Induction on the formula. The cases $x$, constants, $+$, $\times$, $-$ and $\exp$ are immediate.
+
+For $1/u$, $\log u$ and
 $\sqrt[m]{u}$: if $u$ is eventually undefined, so is the result; if $u$ is defined on a half-line, \ref{F1} makes $u$
 eventually $=0$, $>0$ or $<0$, and in each case the result is eventually defined or eventually undefined.
 \end{proof}
@@ -729,10 +738,13 @@ $[T,\infty)$.
 
 \begin{proof}
 Take $T\ge0$. Applying $\psi(x+1)=\psi(x)+1/x$ $p$ times shows that $q(t)=e(t)-\psi(t+1)$ satisfies $q(t+p)=q(t)$.
-Suppose $q(x)<q(y)$ with $x,y\ge T$; let $c$ be the midpoint of $q(x)$ and $q(y)$, and $\delta=(q(y)-q(x))/2$. The LE
+
+\emph{$q$ is constant.} Suppose $q(x)<q(y)$ with $x,y\ge T$; let $c$ be the midpoint of $q(x)$ and $q(y)$, and $\delta=(q(y)-q(x))/2$. The LE
 formula $h(t)=e(t)-\log t-c$ is defined on a half-line, and by \textup{(F4a)} $|\psi(t+1)-\log t|<\delta$ for large $t$.
 Then $h(x+kp)<0<h(y+kp)$ for all large $k$, so $h$ takes both signs arbitrarily far out, contradicting \ref{F1}. Hence
-$q\equiv C$, so $\psi(t)=e(t-1)-C$ on a half-line, and $\psi$ would be DA by \ref{F3}, contradicting \textup{(F4b)}.
+$q\equiv C$.
+
+\emph{Contradiction.} Now $\psi(t)=e(t-1)-C$ on a half-line, and $\psi$ would be DA by \ref{F3}, contradicting \textup{(F4b)}.
 \end{proof}
 
 \begin{lemma}[finite-branch lemma]\label{lem:branch}
@@ -741,10 +753,14 @@ There are no finitely many LE formulas $E_1,\dots,E_m$ and $N$ with $H_n\in\{E_1
 
 \begin{proof}
 Choose $k(n)$ with $E_{k(n)}(n)=H_n$. By Lemma~\ref{lem:dichotomy}, an eventually undefined $E_i$ is chosen only finitely
-often. For each pair $(i,j)$ the LE formula $D_{ij}(t)=E_j(t+1)-E_i(t)-1/(t+1)$ vanishes at $n$ whenever $k(n)=i$ and
+often.
+
+\emph{Good steps.} For each pair $(i,j)$ the LE formula $D_{ij}(t)=E_j(t+1)-E_i(t)-1/(t+1)$ vanishes at $n$ whenever $k(n)=i$ and
 $k(n+1)=j$. By Lemma~\ref{lem:dichotomy} and \ref{F1}, $D_{ij}$ is eventually undefined, eventually $0$, or eventually
 nonzero; in the first and last cases the step $i\to j$ occurs only finitely often. Call $(i,j)$ \emph{good} if $D_{ij}=0$
-on a half-line. For $n\ge M$ every step is good. By pigeonhole, $k(n_1)=k(n_1+p)=k_0$ for some $n_1\ge M$ and $p\ge1$.
+on a half-line. For $n\ge M$ every step is good.
+
+\emph{Pigeonhole.} By pigeonhole, $k(n_1)=k(n_1+p)=k_0$ for some $n_1\ge M$ and $p\ge1$.
 Chaining the $p$ good steps for real $t$ beyond a common bound $T$ gives
 $E_{k_0}(t+p)=E_{k_0}(t)+\sum_{i=1}^p\frac1{t+i}$ on $[T,\infty)$, contradicting Lemma~\ref{lem:period}.
 \end{proof}
@@ -777,8 +793,12 @@ $B/F$ gives $\stir{n+1}2/n!=H_n$.
 \end{proof}
 
 \begin{proof}[Proof of Proposition~\ref{prop:integer-term}]
-$G=\sum_{j\le n}\binom uj2^{uj}=2^{un}(C+\delta)$ with $C=\binom{2^{n^2}+n}{n}$ and $0<\delta<1$, because $\binom uj<2^u$.
-With $B=2^{n^2}$ we have $n!\,C=(B+1)\cdots(B+n)>B^n$ and $B^n/(C+\delta)>n!-1$, so $F=n!$. Then
+\emph{The binomial digit.} $G=\sum_{j\le n}\binom uj2^{uj}=2^{un}(C+\delta)$ with $C=\binom{2^{n^2}+n}{n}$ and
+$0<\delta<1$, because $\binom uj<2^u$.
+
+\emph{The factorial.} With $B=2^{n^2}$ we have $n!\,C=(B+1)\cdots(B+n)>B^n$ and $B^n/(C+\delta)>n!-1$, so $F=n!$.
+
+\emph{The Stirling digit.} Then
 $\lfloor FG/2^{un}\rfloor=(B+1)\cdots(B+n)+k$ with $0\le k<n!$, and by~\eqref{eq:stirling} the base-$B$ digit in position
 one is $\stir{n+1}2$, since $n!+k<B$ and $\stir{n+1}2<B$.
 \end{proof}
@@ -787,13 +807,18 @@ one is $\stir{n+1}2$, since $n!+k<B$ and $\stir{n+1}2<B$.
 
 \begin{proof}[Proof of Theorem~\ref{thm:D}]
 Put $\Delta(x,y)=E(x,y)-\psi(x+1)-\gamma$, which is definable; $E(n,y_n)=H_n$ means $\Delta(n,y_n)=0$.
+
 (1) For each $y$ the zero set $Z_y=\{x>0:\Delta(x,y)=0\}$ is a finite union of points and intervals, and by ($\star$) it
 contains no half-line, so $X(y)=\sup(Z_y\cup\{0\})<\infty$.
+
 (2) $X$ is definable. The set of points of $S$ where $X|_S$ is discontinuous, together with the frontier of $S$, is a
 definable set $B$ of dimension $<d$~\cite[Ch.~4]{vdDries}.
+
 (3) By hypothesis there is $y^*\in\Omega\setminus B$. Since $\Omega\subset\overline S$ and $y^*\notin\partial S$, we have
 $y^*\in S$, and $X|_S$ is continuous at $y^*$, so $X\le M$ on $U\cap S$ for an open $U\ni y^*$.
+
 (4) $y_n\in U\cap S$ for infinitely many $n>M$, and for those $n$, $n\notin Z_{y_n}$.
+
 For the special cases: definable sets of dimension $e$ have Hausdorff dimension $\le e$, and definable sets of dimension
 $0$ are finite.
 \end{proof}
@@ -817,8 +842,11 @@ For $c\theta^n$ use Koksma's metric theorem~\cite[Ch.~1, \S4]{KN74} and the same
 \end{proof}
 
 \begin{proof}[Proof of Corollary~\ref{cor:sin2n}]
-Let $\Omega$ be the cluster set of $z_n=e^{i2^nc}$ on the unit circle; it is closed and invariant under $z\mapsto z^2$. If
-$\Omega$ is infinite, Theorem~\ref{thm:D} applies with $d=1$. If $\Omega$ is finite, let $\delta$ be the least distance
+Let $\Omega$ be the cluster set of $z_n=e^{i2^nc}$ on the unit circle; it is closed and invariant under $z\mapsto z^2$.
+
+\emph{$\Omega$ infinite.} Theorem~\ref{thm:D} applies with $d=1$.
+
+\emph{$\Omega$ finite.} Let $\delta$ be the least distance
 between its points ($\delta=1$ if $|\Omega|=1$) and take $\varepsilon<\min(\delta/4,1/4)$. Eventually
 $z_n=p_ne^{2\pi ie_n}$ with $p_n\in\Omega$ and $|e_n|<\varepsilon$; squaring gives $p_{n+1}=p_n^2$ and $e_{n+1}=2e_n$, so
 $e_n=0$ eventually, and $z_n$ eventually lies in the finite set $\Omega$. Then Theorem~\ref{thm:A} applies.
@@ -845,8 +873,9 @@ finitely many $n$.
 The second proof of Corollary~\ref{cor:sin2n} closes the case left open in the first version of this paper: one
 constant, with a non-analytic $\Phi$ satisfying the step equation on a whole arc. Let $D(u,v)=(2u^2-1,2uv)$, so that
 $x_n=(\cos2^nc,\sin2^nc)$ satisfies $x_{n+1}=Dx_n$, and consider the \emph{step equation}
-$\Psi(t,x)=\Phi(t+1,Dx)-\Phi(t,x)-1/(t+1)=0$, which holds at $(n,x_n)$ if $\Phi(n,x_n)=H_n$ for all large $n$. On the arcs
-where $\Psi(n,\cdot)\equiv0$ the quantity $t\log2+\log|\partial_\theta\Phi(t,x)|$ is preserved along the orbit, and a level
+$\Psi(t,x)=\Phi(t+1,Dx)-\Phi(t,x)-1/(t+1)=0$, which holds at $(n,x_n)$ if $\Phi(n,x_n)=H_n$ for all large $n$.
+
+On the arcs where $\Psi(n,\cdot)\equiv0$ the quantity $t\log2+\log|\partial_\theta\Phi(t,x)|$ is preserved along the orbit, and a level
 set of it containing an arc would make $\sin$ definable on an interval in $\R_{\exp}$ with parameters, which Bianconi's
 theorem~\cite{Bianconi97} forbids. Lemma~\ref{lem:strong-branch} then finishes.
 
