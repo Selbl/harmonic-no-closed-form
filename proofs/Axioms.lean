@@ -15,6 +15,7 @@ import TheoremE1
 import TheoremAPlus
 import TheoremDLinear
 import IntegerTerm
+import RexpDA
 
 #print axioms harmonic_not_rational_function
 #print axioms HarmonicLE.harmonic_no_LE_closed_form
@@ -39,3 +40,6 @@ import IntegerTerm
 #print axioms HarmonicLE.TheoremD.harmonic_not_sin_nat
 #print axioms IntegerTerm.F_eq_factorial
 #print axioms IntegerTerm.harmonic_eq_term
+#print axioms HarmonicLE.RexpDA.isDA_of_witness
+#print axioms HarmonicLE.RexpDA.rexp_isDA
+#print axioms HarmonicLE.RexpDA.strong_branch

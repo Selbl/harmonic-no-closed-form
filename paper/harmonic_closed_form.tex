@@ -694,8 +694,8 @@ at the integers.
 Theorems~\ref{thm:main}, \ref{thm:A} and~\ref{thm:arctan}, Theorem~\ref{thm:C} (in the two forms described in
 Appendix~\ref{app:lean}) and Proposition~\ref{prop:rational} are formalized in Lean~4 (v4.36.0)~\cite{Lean4} with Mathlib~\cite{Mathlib} (commit \texttt{fc4f59e}). There is no \texttt{sorry}, and
 \texttt{\#print axioms} reports only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}; a clean
-\lean{lake build} followed by \lean{lake env lean proofs/Axioms.lean} confirms this for all sixteen main theorems. The
-development has about 6,100 lines.
+\lean{lake build} followed by \lean{lake env lean proofs/Axioms.lean} confirms this for all twenty-six theorems listed there. The
+development has about 7,300 lines.
 
 For readers who do not use Lean, here is the formal statement of Theorem~\ref{thm:main}, from \lean{Theorem1.lean}:
 \begin{alltt}\small
@@ -726,13 +726,19 @@ proved, and the deep inputs are explicit hypotheses of the Lean statements, not 
   $\cos(n\beta+\gamma)$ for every real $\beta,\gamma$ (for example $\sin n$), under the same hypotheses (O1), (O2) as
   Corollary~\ref{cor:sin2n}: if $\beta/2\pi$ is rational the holes are finitely valued and Theorem~\ref{thm:A} applies,
   otherwise the cluster set is infinite and the $d=1$ form of Theorem~\ref{thm:D} applies.
+\item \lean{RexpDA.lean} proves Step~5 of Proposition~\ref{prop:rexp-da} (a nonsingular witness gives an ADE, by
+  implicit differentiation and a transcendence degree bound), Proposition~\ref{prop:rexp-da} itself, and
+  Lemma~\ref{lem:strong-branch}. The hypotheses are (W) the output of Steps 1--4 (Wilkie's model completeness, definable
+  choice, and the choice of a nonsingular witness curve) together with the Hardy field of $\R_{\exp}$-definable germs,
+  and, for the lemma only, (T) the tameness of $\{t:E(t)=\psi(t+1)+\gamma\}$ in $\RGexp$. H\"older's theorem is used
+  in its proved form \lean{F4b\_holds}.
 \item \lean{TheoremE1.lean} proves the depth-one case of Theorem~\ref{thm:E} with the bound $2^r$ unconditionally, on top of
   \lean{TheoremC.lean}, with no assumption on the orders of zeros.
 \end{itemize}
 Not formalized: Theorem~\ref{thm:hardyfield}, Corollary~\ref{cor:E}, the Gabrielov step of
 Corollary~\ref{cor:C}, Corollary~\ref{cor:D}(i) beyond one linear angle (several or polynomial angles need Weyl
 equidistribution), Corollary~\ref{cor:D}(ii), (iv) (equidistribution), the second proof in Remark~\ref{rem:second}, and
-the deep inputs named above: (O1) and (O2) (o-minimality of $\RGexp$, absent from Mathlib) and analytic continuation
+Steps 1--4 of Proposition~\ref{prop:rexp-da}, and the deep inputs named above: (O1) and (O2) (o-minimality of $\RGexp$, absent from Mathlib) and analytic continuation
 along paths for Theorem~\ref{thm:E} at log depth $\ge2$. \lean{TheoremAPlus.lean} adds Remark~\ref{rem:A}(1) and~(2), and
 \lean{IntegerTerm.lean} proves Proposition~\ref{prop:integer-term} for every $n\ge1$.
 
@@ -984,13 +990,14 @@ $V=V_l$. Since $\pi(V)$ lies in the graph, $w_1=f(x)$ on $V$. A \emph{witness} i
 $\tilde\gamma(x)=(x,\gamma(x))\in V$ for large $x$; one exists by definable choice. For a witness let
 $\mathfrak p_\gamma=\{g\in A: g(\tilde\gamma(x))=0\text{ for large }x\}$, a prime ideal since $\mathcal H$ is a field. By
 Noetherianity choose a witness $\gamma$ with $\mathfrak p=\mathfrak p_\gamma$ maximal among these ideals, and let
-$g_1,\dots,g_r$ generate $\mathfrak p$ and $S=\{g_1=\dots=g_r=0\}$. Then $\tilde\gamma\subset S\subset V$, and every witness
+$g_1,\dots,g_r$ generate $\mathfrak p$ and $S=\{g_1=\dots=g_r=0\}$. The equations defining $V$ vanish along
+$\tilde\gamma$, so they lie in $\mathfrak p$. Hence $\tilde\gamma\subset S\subset V$, and every witness
 $\delta$ with values in $S$ has $\mathfrak p_\delta\supseteq\mathfrak p$, hence $\mathfrak p_\delta=\mathfrak p$.
 
 \emph{Step 2 (constant rank).} Let $J$ be the Jacobian of $(g_1,\dots,g_r)$ in $(x,w)$; its entries lie in $A$. Let $\rho$ be
 the largest size of a minor of $J$ that is not eventually zero along $\tilde\gamma$. Differentiating $g_i(\tilde\gamma)=0$
-shows that $J(1,\gamma')^{\mathsf T}=0$, so the $x$-column is a combination of the $w$-columns along $\tilde\gamma$ and
-we may take a $\rho\times\rho$ minor $M\notin\mathfrak p$ using rows $I$ and $w$-columns only. Every
+shows that $J(1,\gamma')^{\mathsf T}=0$. View $J(\tilde\gamma)$ as a matrix over the field $\mathcal H$; its rank is $\rho$,
+and its $x$-column is the combination of the $w$-columns with coefficients $-\gamma_j'\in\mathcal H$. So we may take a $\rho\times\rho$ minor $M\notin\mathfrak p$ using rows $I$ and $w$-columns only. Every
 $(\rho+1)$-minor of $J$ lies in $A$ and vanishes along $\tilde\gamma$, so it lies in $\mathfrak p$ and vanishes on $S$.
 Let $W=\{g_i=0\ (i\in I),\ M\ne0\}$. This is a manifold of dimension $N+1-\rho$, with local coordinates $x$ and the
 $N-\rho$ variables $u_1,\dots,u_e$ among the $w_j$ not used by $M$.
@@ -1004,15 +1011,19 @@ $W$, and in particular, for each $x$, the fibre $S_x$ coincides with the manifol
 \emph{Step 4 ($\rho=N$).} Fix $c\in\R^{N}$ and let $q(x)$ be a definable choice of a point of the closed set $S_x$
 nearest to $c$. Then $q$ is a witness with values in $S$, so $\mathfrak p_q=\mathfrak p$. As $M\notin\mathfrak p$, we have
 $M(x,q(x))\ne0$ for large $x$, so by Step 3 the point $q(x)$ is an interior minimum of $\phi_c=|w-c|^2$ on the manifold $W_x$.
-Hence the elements $L_{c,k}=M\,\partial_{u_k}(\phi_c|_{W_x})$ of $A$, again bordered minors, vanish along $q$, so lie in
-$\mathfrak p$ and vanish along $\tilde\gamma$. Taking $c=0$ and $c$ a unit vector and subtracting, every $w_i$ has zero
-$u_k$-derivative on $W_x$ at $\gamma(x)$ for large $x$. For $w_i=u_k$ this derivative is $1$, so there is no $u_k$: $e=0$
-and $\rho=N$.
+For $\phi\in A$ write $D_k\phi=M\,\partial_{u_k}(\phi|_{W_x})$; by the Schur complement formula again it is the determinant of
+the matrix of $M$ bordered by the column $\partial_{u_k}g_I$ and the row $(\partial_v\phi,\partial_{u_k}\phi)$, where $v$ are
+the variables of $M$, so $D_k\phi\in A$ and $D_k$ is $\R$-linear. The elements $D_k\phi_c$ vanish along $q$, so lie in
+$\mathfrak p$ and vanish along $\tilde\gamma$. Since $\phi_c=\phi_0-2\sum_ic_iw_i+|c|^2$, taking $c=0$ and $c$ a unit
+vector and subtracting gives $D_kw_i\in\mathfrak p$ for every $i$. But for $w_i=u_k$ the bordering row is $(0,1)$, so
+$D_ku_k=M\notin\mathfrak p$. Hence there is no $u_k$: $e=0$ and $\rho=N$.
 
 \emph{Step 5 (the ADE).} With $\rho=N$, the $N$ equations $g_i(\tilde\gamma)=0$, $i\in I$, have invertible Jacobian $M$ in
 $w$, and differentiating them gives $\gamma'$ as a rational function of entries of $J$ along $\tilde\gamma$. So the field
-$K=\R(x,e^x,\gamma_j,e^{\gamma_j})\subset\mathcal H$ is closed under $d/dx$. It has transcendence degree at most $2N+2$
-and contains $f=\gamma_1$ and all its derivatives, so $x,f,f',\dots,f^{(2N+2)}$ satisfy a nonzero polynomial relation.
+$K=\R(x,e^x,\gamma_j,e^{\gamma_j})\subset\mathcal H$ is closed under $d/dx$, since each generator has its derivative in $K$
+($(e^{\gamma_j})'=\gamma_j'e^{\gamma_j}$). It has transcendence degree at most $2N+2$ over $\R$ and contains $f=\gamma_1$
+and all its derivatives, so $f,f',\dots,f^{(2N+2)}$ satisfy a nonzero polynomial relation. Step~5 is formalized in Lean
+(\lean{RexpDA.lean}); Steps 1--4 enter there as a named hypothesis.
 \end{proof}
 
 \begin{lemma}[strong branch lemma]\label{lem:strong-branch}
@@ -1143,6 +1154,7 @@ File & Content & Lines\\
 \lean{IntegerTerm.lean} & Proposition~\ref{prop:integer-term} (\lean{F\_eq\_factorial}, \lean{harmonic\_eq\_term}) & 301\\
 \lean{TheoremECore.lean} & Theorem~\ref{thm:E}, Steps 1--4 on an abstract path system (\lean{PathSystem.theoremE}) & 260\\
 \lean{TheoremE1.lean} & Theorem~\ref{thm:E} at log depth one with bound $2^r$ (\lean{theoremE1}, \lean{no\_sawtooth\_E1}) & 417\\
+\lean{RexpDA.lean} & Proposition~\ref{prop:rexp-da}: Step 5 (\lean{isDA\_of\_witness}) and the proposition given (W) (\lean{rexp\_isDA}); Lemma~\ref{lem:strong-branch} given (W), (T) (\lean{strong\_branch}) & 341\\
 \lean{NoRational.lean} & Proposition~\ref{prop:rational} & 79\\
 \lean{Harmonic.lean} & $A(n)$ recurrence, $H_n=A(n)/n!$, $A(n)=\stir{n+1}2$ (plain Lean 4.15) & 74\\
 \bottomrule
