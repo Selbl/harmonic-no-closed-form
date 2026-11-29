@@ -159,8 +159,8 @@ With the same caveat, we are not aware of the following in the literature: a for
 formulas), Theorem~\ref{thm:A}, Theorem~\ref{thm:D} and its corollaries, and Theorems~\ref{thm:C} and~\ref{thm:E} beyond
 the o-minimal case. Theorem~\ref{thm:D} is a short argument from the o-minimality of $\RGexp$~\cite{vdDS00},
 Theorem~\ref{thm:main} and classical equidistribution results. For Theorems~\ref{thm:C} and~\ref{thm:E}, the case where
-$\sin$ and $\cos$ receive only bounded arguments already follows from o-minimality~\cite{vdDMM94,Wilkie}
-(Remark~\ref{rem:C}); the new case is that of unbounded trigonometric arguments. That $\arctan$ or a floor function yields closed forms for very general integer sequences is well known
+$\sin$ and $\cos$ receive only bounded arguments already follows, qualitatively (no sawtooth on a half-line, without the
+bounds $2^s$ and $2^r$), from o-minimality~\cite{vdDMM94,Wilkie} (Remark~\ref{rem:C}); the new case is that of unbounded trigonometric arguments. That $\arctan$ or a floor function yields closed forms for very general integer sequences is well known
 (Remark~\ref{rem:known-loophole}); our contribution in Section~\ref{sec:sharp} is a short explicit formula with a formal
 proof and explicit integer terms with their sizes.
 
@@ -239,7 +239,7 @@ $H_n$, $\gamma$, $\psi$ & harmonic number, Euler's constant, digamma function $\
 germ & function up to agreement on a half-line $(b,\infty)$ & \S\ref{sec:setting}\\
 LE formula, LE function & built from $x$, real constants, field operations, real roots, $\exp$, $\log$ & Def.~\ref{def:LE}\\
 Hardy field; DA & field of germs closed under $d/dx$; satisfies an algebraic differential equation & \S\ref{sec:setting}\\
-\ref{F1}--\ref{F5}, (F4a), (F4b) & the classical facts used in all proofs & \S\ref{sec:setting}\\
+\ref{F1}--\ref{F5}, (F4a), (F4b) & the classical facts used in all proofs; (F4a) is the last clause of \ref{F5}, (F4b) is \ref{F4} near $+\infty$ & \S\ref{sec:setting}\\
 $E$ & Boshernitzan's class of germs & \S\ref{sec:E}\\
 $\mathrm{hole}_i$ & placeholder for a finitely valued sub-formula & \S\ref{sec:A}\\
 $\saw{x}$ & sawtooth $x-\operatorname{round}(x)=\frac1\pi\arctan(\tan\pi x)$ & \S\ref{sec:sharp}\\
@@ -314,6 +314,7 @@ Repeat the proof of Theorem~\ref{thm:main} inside $K$. The steps need the follow
 \begin{itemize}[leftmargin=*]
 \item Step~1 needs $f(x+1)\in K$, by (b), and $1/(x+1)\in K$: differentiating $\log x$ gives $1/x$, and (b) gives $1/(x+1)$.
 \item Step~2 uses that $K$ is a Hardy field.
+\item Step~3 uses only \ref{F5} and continuity; $\varphi$ need not lie in $K$.
 \item Step~4 needs $f-\log x\in K$, which holds by (a).
 \item Step~5 needs $\psi$ plus a constant to lie in $K$, which holds by (b). By (c) it is DA, and substituting
 $y-\text{const}$ gives a differential equation for $\psi$ with real coefficients, which holds globally by analytic
@@ -427,8 +428,8 @@ eight occurrences of $\arctan\tan(\cdot)$ counts as one symbol). It uses four sa
 \end{theorem}
 
 \emph{Proof idea} (Appendix~\ref{app:sharp}). The first sawtooth reads the base-$T$ digit $\binom Mn$ of $(T+1)^M$, and
-since $T=4^nM^n$, rounding $T/\binom Mn$ gives $4^nn!$. The second reads $\binom{B+n}{n}$ from $(T_2+1)^{B+n}$. By
-\eqref{eq:stirling}, the base-$B$ digit of $n!\binom{B+n}n$ in position one is $\stir{n+1}2=n!H_n$, and the last sawtooth
+since $T=4^nM^n$, the second rounds $T/\binom Mn$ to $4^nn!$. The third reads $\binom{B+n}{n}$ from $(T_2+1)^{B+n}$. By
+\eqref{eq:stirling}, the base-$B$ digit of $n!\binom{B+n}n$ in position one is $\stir{n+1}2=n!H_n$, and the fourth
 extracts it.
 
 \begin{remark}[verification]
@@ -463,9 +464,10 @@ Fully inlined over $+,\times,\lfloor\cdot/\cdot\rfloor,\bmod,x^y$, this term has
 and operation once ($25$ distinct subterms).
 \end{proposition}
 
-The proof is elementary and follows the same digit reads as Theorem~\ref{thm:arctan} (Appendix~\ref{app:sharp};
+The proof is elementary and follows the same digit reads as Theorem~\ref{thm:arctan}, though $G$ and $F$ here are
+different quantities (Appendix~\ref{app:sharp};
 Lean: \lean{IntegerTerm.F\_eq\_factorial}, \lean{IntegerTerm.harmonic\_eq\_term}). There is also an explicit term over the minimal basis
-$\{x+y,\ x\bmod y,\ 2^x\}$ of~\cite{PSS}, with $85$ distinct subterms (Appendix~\ref{app:search}). The term of
+$\{x+y,\ x\bmod y,\ 2^x\}$ of~\cite{PSS}, with $85$ distinct subterms, checked by computation (Appendix~\ref{app:search}). The term of
 Proposition~\ref{prop:integer-term} uses $x\bmod y$ only with $y$ a power of $2$, apart from one general floor division $\lfloor a/G\rfloor$ (the
 $n!$ read), which equals $(a-a\bmod G)/G$; see Section~\ref{sec:open}.
 
@@ -513,7 +515,7 @@ whenever each $E(\cdot,y)$ is DA, by \ref{F4}; so the term $E(x,y)$ may also con
 $\cos$ of bounded arguments.
 
 \emph{Proof idea} (Appendix~\ref{app:D}). For each $y$, the set of $x$ with $E(x,y)=\psi(x+1)+\gamma$ is bounded by
-($\star$) and o-minimality, say by $X(y)$. The function $X$ is definable, hence continuous off a definable set of dimension
+($\star$) and o-minimality, say by $X(y)$. The function $X$ is definable, hence continuous on $S$ off a definable set (which also contains the frontier of $S$) of dimension
 $<d$, and a cluster point outside that set gives a neighbourhood on which $X$ is bounded and which $y_n$ visits
 infinitely often.
 
@@ -590,7 +592,7 @@ Heaviside steps, $|g|^c$, finite staircases, $|g|=e^{\frac12\log g^2}$ and the s
 A \emph{depth-one formula} on an open interval $J$ is a function
 $T(x)=\Phi\bigl(x,\log g_1(x),\dots,\log g_r(x)\bigr)$, where:
 each $g_i$ is real-analytic on $J$ and extends holomorphically to a complex neighbourhood of $J$ (for example, any log-free
-formula built from real constants, $+,-,\times$, $\exp$, $\sin$ and $\cos$, or a quotient of two such formulas); $\Phi$ is
+formula built from real constants, $+,-,\times$, $\exp$, $\sin$ and $\cos$, or a quotient of two such formulas whose denominator has no zero on $J$); $\Phi$ is
 a log-free formula in $x,y_1,\dots,y_r$ whose constants may be any real numbers; and $T$ is defined on $J$ off a finite set
 $P$, so that every $g_i>0$ on $J\setminus P$. The \emph{type} of $p\in P$ is the vector
 $(\operatorname{ord}_p g_1,\dots,\operatorname{ord}_p g_r)$.
@@ -623,8 +625,9 @@ $2\pi i$; nor does it cover log depth $\ge2$, for example $\bigl||x|-1\bigr|$. B
 The argument is monodromy bookkeeping in the spirit of Khovanskii's topological Galois theory~\cite{KhovanskiiTGT}, but
 that theory concerns all branches of a multivalued function, and the pieces $z-k$ of the sawtooth are all branches of the
 single function $\operatorname{Log}(e^{2\pi iz})/(2\pi i)$. What Theorem~\ref{thm:C} uses is the rule by which a real
-formula selects its branch. With only bounded trigonometric arguments the conclusion, at every log depth, follows from the o-minimality of
-$\R_{\mathrm{an},\exp}$~\cite{vdDMM94,Wilkie} (definable functions have finitely many analytic pieces); the new case is
+formula selects its branch. With only bounded trigonometric arguments, and $g_i$ analytic near the closure of $J$, the qualitative conclusion (finitely
+many analytic pieces, so no sawtooth on a half-line) follows at every log depth from the o-minimality of
+$\R_{\mathrm{an},\exp}$~\cite{vdDMM94,Wilkie}, though not the explicit bounds $2^s$ and $2^r$; the new case is
 unbounded arguments, such as the square wave, which is not definable in any o-minimal structure. We are not aware of Theorem~\ref{thm:C} in the literature, but our search was limited.
 \end{remark}
 
@@ -722,7 +725,8 @@ Theorems~\ref{thm:D} and~\ref{thm:E} are formalized in conditional form: their c
 proved, and the deep inputs are explicit hypotheses of the Lean statements, not axioms.
 \begin{itemize}[leftmargin=*]
 \item \lean{TheoremD.lean} proves the topological core of Theorem~\ref{thm:D}, its $d=1$ and Hausdorff forms, and
-  Corollary~\ref{cor:sin2n}, assuming two consequences of the o-minimality of $\RGexp$: (O1) each zero set
+  Corollary~\ref{cor:sin2n} for the atoms $\cos(2^nc)$, $\sin(2^nc)$ (the reduction for rational multiples of $c$ is on
+  paper only), assuming two consequences of the o-minimality of $\RGexp$: (O1) each zero set
   $Z_y=\{x>0:E(x,y)=\psi(x+1)+\gamma\}$ is bounded or contains a half-line, and (O2) the set $\Sigma$ defined in the proof of Theorem~\ref{thm:D} (Appendix~\ref{app:D}) is finite (resp.\ has
   Hausdorff dimension $\le d-1$). The formula versions take $E$ to be an LE formula with holes, for which ($\star$) is
   proved via Theorem~\ref{thm:main}; only the abstract core lemma allows a general $E$.
@@ -901,7 +905,8 @@ $g=\log E$ is LE and $g(t+p)=g(t)+\sum_{i=1}^p\log(t+i)$.
 Lemma~\ref{lem:period}. Step~2 of that proof applies to $\ell$, because $\ell-\log t-c$ lies in the Hardy field of LE
 germs and so has an eventual sign. Hence $\ell(t)-\psi(t+1)$ is constant.
 
-\emph{Step 4 (contradiction).} $\ell$, the derivative of an LE function, is DA by \ref{F3}, so $\psi$ would be DA,
+\emph{Step 4 (contradiction).} $g$ is DA by \ref{F3}, so $\ell=g'$ is DA (the field
+generated by $x,g,g',\dots$ has finite transcendence degree), so $\psi$ would be DA,
 contradicting \textup{(F4b)}.
 \end{proof}
 
@@ -909,8 +914,9 @@ contradicting \textup{(F4b)}.
 
 \begin{proof}[Proof of Theorem~\ref{thm:arctan}]
 \emph{Step 1 (the $n!$ digit).} Note that $T=4^nM^n$. By the binomial theorem $(T+1)^M=\sum_k\binom Mk T^k$, and for $k\le n$,
-$\binom Mk\le M^k/k!\le T/(4^n k!)<T/2$. So the fractional part of $(T+1)^M/T^{n+1}$ is $(C+\delta)/T$ with
-$C=\binom Mn$ and $0<\delta<1$. It is below $\tfrac12$, so $G=T/(C+\delta)$.
+$\binom Mk\le M^k/k!\le T/(4^n k!)<T/2$. The terms with $k>n$ give integers, so the fractional part of
+$(T+1)^M/T^{n+1}$ is $(C+\delta)/T$ with $C=\binom Mn$ and $\delta=\sum_{k<n}\binom MkT^{k-n}$; then
+$0<\delta<\sum_{j\ge1}T^{1-j}/2<1$ and $(C+\delta)/T<\tfrac12$, so $G=T/(C+\delta)$.
 
 \emph{Step 2 (rounding).} $T/C=4^nn!\prod_{j<n}(1-j/M)^{-1}\in[4^nn!,\,4^nn!(1+n^2/M))$, and
 $G=(T/C)(1+\delta/C)^{-1}$. Hence $|G-4^nn!|\le4^nn!\,(n^2/M+2/C)<\tfrac12$ for $n\ge2$, since $M=2^{4n^2-2}$ and
@@ -943,7 +949,7 @@ $(n!-1)(C+\delta)<(n!-1)(C+1)<d-C+n!$, so it suffices that $d-m^n\le C-n!$. Now
 $d/m^n=\prod_{j\le n}(1+j/m)\le e^{n(n+1)/2m}\le1+n(n+1)/m$, so $d-m^n\le n(n+1)m^{n-1}$, while $C>m^n/n!$. The
 inequality $n(n+1)m^{n-1}+n!\le m^n/n!$ holds for $m=2^{n^2}$ and $n\ge2$, and $n=1$ is checked directly ($G=25$, $F=1$).
 
-\emph{Step 3 (the Stirling digit).} Now $FG=dX^n+k'$ with $k'=n!\,\delta X^n<n!\,X^n$, so
+\emph{Step 3 (the Stirling digit).} Note $2^{un+n^2}=X^nm$. Now $FG=dX^n+k'$ with $k'=n!\,\delta X^n<n!\,X^n$, so
 $\lfloor FG/X^n\rfloor=d+k$ with $0\le k<n!$. By~\eqref{eq:stirling}, $d=n!+\stir{n+1}2m+Qm^2$ with $Q\in\Z$. Since
 $n!+k<2\cdot n!\le m$ and $\stir{n+1}2=n!H_n<m$, we get $\lfloor FG/(X^nm)\rfloor=\stir{n+1}2+Qm$, and reducing
 modulo $m$ and dividing by $F=n!$ gives $H_n$.
@@ -1140,8 +1146,10 @@ Steps~1--4 of the second proof above.
   on each of its boundedly many components, so (a) applies.
 \item (Locally degenerate case, rational direction.) For all large $n$, $\Psi(n,\cdot)\equiv0$ near $x_n$, with $\Phi(n,\cdot)$
   of class $C^1$ near $x_n$ and $x_{n+1}$. Then the angle gradient $G(t,x)=2^t\nabla_\theta\Phi(t,x)$ takes a fixed value
-  $g$ along the orbit. If $g$ is a real multiple of an integer vector, Bianconi's theorem shows that $\Phi(t,\cdot)$ is
-  constant on every component of $\{G(t,\cdot)=g\}$, and (a) applies.
+  $g$ along the orbit. If $g$ is a real multiple of an integer vector, then on a component of $\{G(t,\cdot)=g\}$ where
+  $\Phi(t,\cdot)$ varies, $\Phi=a+2^{-t}g\cdot\theta$, so the angle of the monomial point with that integer exponent
+  vector would be $\R_{\exp}$-definable, which Bianconi's theorem forbids. So $\Phi(t,\cdot)$ is constant on every
+  component, and (a) applies.
 \end{enumerate}
 The remaining cases, degenerate solution sets of intermediate dimension and the open degenerate case with $g$ of
 irrational direction, are Question~\ref{q:several}.
@@ -1171,7 +1179,9 @@ closed and countable. It may meet the real segments inside the block (the shifte
 so between consecutive half-circles we run the path slightly off the real axis, avoiding it; this is possible because a
 closed countable set does not disconnect the neighbourhood. On the piece right of the block the continued logarithms are
 the real ones, so there the continued $\Phi$ is the real $T$. So by the identity theorem $T$ on the right piece is the
-analytic continuation of $T$ on the left piece.
+analytic continuation of $T$ on the left piece. The path lies where the holomorphic function attached to the left
+piece is defined, so continuing that function along it gives the function itself, and hence it equals $T$ on the right
+piece.
 
 \emph{Step 3 ($Q\subset P$).} $T$ is real-analytic on $J\setminus P$, so the two holomorphic functions meeting at a point
 of $Q\setminus P$ would coincide, contradicting distinctness.
@@ -1207,11 +1217,11 @@ holomorphic off a countable set of all of $\mathbb C$, wherever $G$ takes its va
 is applied to $x\in U$. Pick $x_j\in C_j\setminus A$; the set $U\setminus A$ is path-connected.
 
 \emph{Step 1 (ordering the logarithms).} List the log subterms $L_1,\dots,L_r$ so that the argument $G_k$ of $L_k$ involves
-only $L_1,\dots,L_{k-1}$. A path from $x_a$ to $x_b$ is \emph{$k$-good} if $L_1,\dots,L_k$ end at their real germs. A
-log-free node returns to its real germ when its children do, so every path is $0$-good, and ``joined by a $k$-good path''
-is an equivalence relation $\sim_k$.
+only $L_1,\dots,L_{k-1}$. A path from $x_a$ to $x_b$ is \emph{$k$-good} if $L_1,\dots,L_k$ end at their real germs. Every
+path is $0$-good, and ``joined by a $k$-good path'' is an equivalence relation $\sim_k$.
 
-\emph{Step 2 (the shift).} Along a $(k-1)$-good path $\gamma$, $G_k$ returns to its real germ, so $L_k$ ends at its real
+\emph{Step 2 (the shift).} Since primitives are single-valued, a node other than a logarithm returns to its real germ
+when its children do. Hence along a $(k-1)$-good path $\gamma$, $G_k$ returns to its real germ, so $L_k$ ends at its real
 germ plus $2\pi i\,n(\gamma)$ with $n(\gamma)\in\Z$. Shifts add under concatenation and change sign under reversal. Real
 germs satisfy $f(\bar z)=\overline{f(z)}$, so conjugating the continuation along $\gamma$ gives the continuation along the
 mirror path $\bar\gamma$, which is again $(k-1)$-good, and $n(\bar\gamma)=-n(\gamma)$ because the ambiguity of $\log$ is
@@ -1240,13 +1250,13 @@ gives $E_a$ itself, and continuing $T$ gives its real germ $E_b$ at $x_b$. So $E
 \toprule
 File & Content & Lines\\
 \midrule
-\lean{LEFormula.lean} & LE formula syntax, partial evaluation, statement of Theorem~\ref{thm:main} & 99\\
+\lean{LEFormula.lean} & LE formula syntax, partial evaluation, statement of Theorem~\ref{thm:main} & 100\\
 \lean{Skeleton.lean} & Theorem~\ref{thm:main} from named facts F1, F3, F4a, F4b & 300\\
 \lean{Hardy.lean} & F1: every LE formula defined on a half-line has an eventual sign & 782\\
 \lean{DA.lean} & F3: every LE formula is DA & 613\\
 \lean{DigammaLimit.lean} & F4a: $\psi(x+1)-\log x\to0$ & 91\\
 \lean{Holder.lean} & F4b: $\psi$ is not DA near $+\infty$ (H\"older) & 967\\
-\lean{Theorem1.lean} & Theorem~\ref{thm:main}, no hypotheses (\lean{harmonic\_no\_LE\_closed\_form'}) & 35\\
+\lean{Theorem1.lean} & Theorem~\ref{thm:main}, no hypotheses (\lean{harmonic\_no\_LE\_closed\_form'}) & 34\\
 \lean{TheoremA.lean} & Theorem~\ref{thm:A} (\lean{harmonic\_not\_LE\_with\_finite\_parts}) & 498\\
 \lean{HarmonicArctan.lean} & Theorem~\ref{thm:arctan} (\lean{formula\_eq\_harmonic}) & 545\\
 \lean{TheoremC.lean} & Theorem~\ref{thm:C}: abstract form (\lean{theoremC}, \lean{no\_sawtooth}) and formula form (\lean{no\_sawtooth\_formula}); imports only Mathlib & 969\\
@@ -1297,8 +1307,9 @@ $|r|<\tfrac12$.
 
 \subsection*{A term over the minimal basis}
 Over the minimal basis $\{x+y,\ x\bmod y,\ 2^x\}$ with constants, three derived gadgets suffice:
-$x^2=2^{2x}\bmod(2^x+x)$~\cite[Thm.~2]{PSS}, $2xy=(x+y)^2\bmod(x^2+y^2)$ for $x\neq y$, and $x-y=(x+K)\bmod(y+K)$ under
-side conditions, together with a power trick for $(2^{2u}+1)^u$. The resulting term for the numerator $\stir{n+1}2$ and the
+$x^2=2^{2x}\bmod(2^x+x)$~\cite[Thm.~2]{PSS}, $2xy=(x+y)^2\bmod(x^2+y^2)$ for $x\neq y$, and $x-y=(x+K)\bmod(y+K)$ when $y\le x$
+and $x-y<y+K$, together with a power trick: $(2^{2u}+1)^u=2^{au}\bmod(2^a-2^{2u}-1)$ for large $a$, with
+$2^a-2^{2u}-1=2^{a+1}\bmod(2^a+2^{2u}+1)$. The resulting term for the numerator $\stir{n+1}2$ and the
 denominator $n!$ of $H_n$ has $85$ distinct subterms and $35{,}551$ symbols as a tree; the final division lies outside the basis,
 which only outputs natural numbers. No modulus is ever $0$, so the convention for $x\bmod0$ does not matter. This term
 was checked by literal evaluation for $n\le2$ and gadget by gadget beyond that.
@@ -1314,10 +1325,12 @@ In the elementary grammar (leaves $n,1,2,3,\pi,e,\gamma$; operations $+,-,\times
 $\sqrt{\ }$, square, $\log$, $\exp$, $\sin$, $\cos$), expressions were deduplicated by their values at $n=1,\dots,40$ and all
 expressions with at most 10 symbols were covered; a second run with $\pi n,\pi n/2,\pi n/3$ as single symbols covered size
 9 fully and size 10 partially. The top 300 candidates of each run were rechecked at 60 digits for $n\le10^6$. None
-matched; the best near-misses, about $0.17\%$ off, reproduce $\log n+\gamma+\frac1{2n}-\frac1{12n^2}$. Adding
+matched; the best near-misses, about $0.17\%$ off in the search's error measure, are variants of the expansion
+$\log n+\gamma+\frac1{2n}-\frac1{12n^2}$. Adding
 $\lfloor\cdot\rfloor$, $\arctan$, $\tan$ and exactly computed atoms $\sin$ and $\cos$ of $2^n,3^n,e^n,\pi^n$, no formula of
 at most 9 symbols equals $H_n$, and a partial search of size 10 found none either. A control target,
-$\lfloor\sqrt n\rfloor+\frac12$, is found at size 6. The closest miss is $\gamma+\log(n+\arctan\gamma)$, $0.19\%$ off.
+$\lfloor\sqrt n\rfloor+\frac12$, is found at size 6. The closest miss is $\gamma+\log(n+\arctan\gamma)$, with relative error at most $0.19\%$
+(attained at $n=2$).
 
 The searches evaluate in double precision and require intermediate values below $10^9$ for $n\le40$. Formulas with huge
 intermediate values, such as the one in Theorem~\ref{thm:arctan}, are invisible to them except through the exact
