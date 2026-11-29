@@ -78,15 +78,14 @@ and $\log$, and suppose $f$ is defined on a half-line. Then $f(n)\neq H_n$ for i
 \end{theorem}
 
 The proof (Section~\ref{sec:main}) combines Hardy's theorem that such functions form a Hardy field, the asymptotics of
-$\psi$, and H\"older's theorem that $\Gamma$ satisfies no algebraic differential equation. The new step is that
+$\psi$, and H\"older's theorem that $\Gamma$ satisfies no algebraic differential equation. The key step is that
 agreement with $H_n$ at the integers forces $f(x+1)-f(x)=1/(x+1)$ on a whole half-line. The proof, including Hardy's and
 H\"older's theorems, is formalized in Lean and depends only on Lean's standard axioms (Section~\ref{sec:lean}).
 
 \begin{example}
-LE functions can come extremely close to $H_n$. The asymptotic expansion of $\psi$ gives
+LE functions can come very close to $H_n$. The asymptotic expansion of $\psi$ gives
 $f(x)=\log x+\gamma+\frac1{2x}-\frac1{12x^2}$ with $H_n-f(n)=\frac1{120n^4}+O(n^{-6})$, and further terms of the
-expansion make the error smaller still. Theorem~\ref{thm:main} says that no LE function, however complicated, makes the
-error vanish at all large integers.
+expansion make the error smaller still. Theorem~\ref{thm:main} says that no LE function makes the error vanish at all large integers.
 \end{example}
 
 \subsection*{Extensions}
@@ -109,9 +108,8 @@ proved correct in Lean for every $n\ge1$. Over integer operations we give an exa
 
 \subsection*{Trigonometric formulas}
 Between these two results lie formulas that use $\sin$ and $\cos$ but no inverse trigonometric function. Write such a
-formula as $f(n)=E(n,y_n)$, where $E$ is exp--log and $y_n$ collects the sines and cosines of the outermost angles. If the
-set of cluster points of $(y_n)$ is not contained in a definable set of dimension less than $k$, the number of outermost
-angles, then $f(n)\neq H_n$ infinitely
+formula as $f(n)=E(n,y_n)$, where $E$ is exp--log and $y_n$ collects the sines and cosines of the $k$ outermost angles. If
+the cluster points of $(y_n)$ do not lie in a definable set of dimension less than $k$, then $f(n)\neq H_n$ infinitely
 often (Theorem~\ref{thm:D}). This rules out polynomial angles with arbitrary real coefficients, one exp--log angle of
 polynomial growth, and $\sin(2^nc)$, $\cos(2^nc)$ for every real $c$ (Corollaries~\ref{cor:D} and~\ref{cor:sin2n}).
 
@@ -124,9 +122,6 @@ the zeros of the logarithm arguments.
 
 These results leave open the main remaining case: a formula with $\sin$, $\cos$, $\exp$ and $\log$ that is correct only at
 the integers and whose angles are thin. We discuss it in Section~\ref{sec:open}.
-
-\subsection*{Summary of results}
-Table~\ref{tab:results} lists the main results, the formulas each one covers, and how much of it is checked in Lean.
 
 \begin{table}[ht]
 \small
@@ -175,6 +170,15 @@ notation of the whole paper. Section~\ref{sec:main} proves Theorem~\ref{thm:main
 its Hardy-field version. Sections~\ref{sec:A}--\ref{sec:sawtooth} state the extensions, the sharpness results and the
 trigonometric results with proof ideas; full proofs are in Appendices~\ref{app:A}--\ref{app:sawtooth}.
 Section~\ref{sec:lean} describes the Lean formalization and Section~\ref{sec:open} lists open problems.
+Table~\ref{tab:results} summarizes the results and their Lean status.
+
+The results depend on each other as follows. Theorem~\ref{thm:A} reuses Steps~2--5 of the proof of
+Theorem~\ref{thm:main} (Appendix~\ref{app:A}). Theorem~\ref{thm:D} uses Theorem~\ref{thm:main} to verify its hypothesis
+($\star$), and Corollary~\ref{cor:sin2n} combines Theorem~\ref{thm:D} (infinite cluster sets) with Theorem~\ref{thm:A}
+(finite ones). Theorems~\ref{thm:arctan}, \ref{thm:C} and~\ref{thm:E} do not depend on Theorem~\ref{thm:main}, and
+Theorem~\ref{thm:E} covers the setting of Theorem~\ref{thm:C} with a different bound (Remark~\ref{rem:E}). Proposition~\ref{prop:rexp-da} and
+Lemma~\ref{lem:strong-branch} in Appendix~\ref{app:D} serve only the second proof of Corollary~\ref{cor:sin2n} and the
+discussion of several constants; no other result depends on them.
 
 \section{Setting and classical facts}\label{sec:setting}
 
@@ -221,7 +225,7 @@ $[-\infty,+\infty]$~\cite{Bourbaki,Rosenlicht}. We use the following facts.
   $x\to+\infty$.
 \end{enumerate}
 
-The Lean development uses two names that follow its file structure: \textup{(F4a)} is the last clause of \ref{F5},
+The Lean files, and Appendix~\ref{app:A}, use two further names: \textup{(F4a)} is the last clause of \ref{F5},
 $\psi(x+1)-\log x\to0$, proved from the log-convexity of $\Gamma$ via $\log x\le\psi(x+1)\le\log(x+1)$; and \textup{(F4b)}
 is \ref{F4} near $+\infty$, that $\psi$ is not DA there, proved by a shift-operator argument (Appendix~\ref{app:lean}).
 
@@ -271,13 +275,13 @@ is bounded. For fixed $t\ge b$ we have $p(t)=p(t+k)$ for all $k\in\N$, and letti
 $p\equiv c$ is constant.
 
 \emph{Step 5 (contradiction).} Now $\psi(x)=f(x-1)-\gamma-c$ on a half-line, and the right side is LE by \ref{F2}, hence
-DA by \ref{F3}. The expression $P(x,\psi,\dots,\psi^{(m)})$ is real-analytic on $(0,\infty)$ and vanishes on a half-line,
+DA by \ref{F3}: some nonzero polynomial $P$ has $P(x,\psi,\dots,\psi^{(m)})=0$ on a half-line. This expression is real-analytic on $(0,\infty)$ and vanishes on a half-line,
 so it vanishes identically. Thus $\psi$ is DA in the global sense of H\"older's theorem, contradicting \ref{F4}.
 \end{proof}
 
 \begin{remark}\label{rem:halfline}
-The half-line hypothesis can be dropped. By Lemma~\ref{lem:dichotomy}, an LE formula is either defined on a half-line or
-undefined on one, and the case $r=0$ of Theorem~\ref{thm:A} is Theorem~\ref{thm:main} for an arbitrary LE formula.
+The half-line hypothesis can be dropped. By Lemma~\ref{lem:dichotomy} (Appendix~\ref{app:A}), an LE formula is either defined on a half-line or
+undefined on one, and Theorem~\ref{thm:A} with no holes is Theorem~\ref{thm:main} for an arbitrary LE formula.
 \end{remark}
 
 For rational functions there is a two-line proof, also formalized (\lean{NoRational.lean}).
@@ -314,7 +318,8 @@ Repeat the proof of Theorem~\ref{thm:main} inside $K$. The steps need the follow
 \item Step~4 needs $f-\log x\in K$, which holds by (a).
 \item Step~5 needs $\psi$ plus a constant to lie in $K$, which holds by (b), and then uses (c) and analytic continuation.
 \end{itemize}
-$K$ need not contain the real constants, since substituting $y-\text{const}$ into a differential equation keeps its coefficients real.
+In Step~5 only $\psi$ plus a constant is known to lie in $K$; substituting $y-\text{const}$ into its differential
+equation gives one for $\psi$, still with real coefficients.
 \end{proof}
 
 \begin{corollary}\label{cor:E}
@@ -332,12 +337,16 @@ The DA theorem is stated for the $C^s$ and $C^\infty$ versions in~\cite{Bosh81} 
 so the analytic version appears to be covered too. The class $E$ contains, for example, $\sin(1/x)$~\cite[Cor.~8.3]{Bosh81},
 $\arctan x$, $\int e^{-t^2}\,dt$, and the inverse of $x\log x$~\cite[Prop.~8.5]{Bosh81}. Boshernitzan notes that
 $\Gamma\notin E$~\cite[\S10]{Bosh81}, and~\cite[Ex.~3.12]{Bosh84} shows $\psi'=\sum_k(x+k)^{-2}\notin E$.
-His~\cite[Thm.~5.1]{Bosh84} gives existence, and uniqueness up to a constant, of solutions of $F(x)-F(x+1)=f(x)$ in
-$\Delta_1$-perfect fields for $f$ bounded by polynomials. The non-interpolation statement for $H_n$ itself does not appear
+His~\cite[Thm.~5.1]{Bosh84} solves $F(x)-F(x+1)=f(x)$, uniquely up to a constant, in
+$\Delta_1$-perfect fields for $f$ bounded by polynomials; the non-interpolation statement for $H_n$ itself does not appear
 in that paper.
 
 \begin{remark}\label{rem:nfact}
-For $n!$ the same argument, applied to $\log f-\log\Gamma(x+1)$, rules out LE and $E$ interpolants.
+For $n!$ the same argument rules out LE and $E$ interpolants. If $f(n)=n!$, then $f>0$ eventually by \ref{F1}; apply
+Steps~1--5 to $\log f$ and $\log\Gamma(x+1)$, with step equation $g(x+1)-g(x)=\log(x+1)$, and in Step~4 use Stirling's
+formula $\log\Gamma(x+1)-\bigl((x+\tfrac12)\log x-x\bigr)\to\tfrac12\log2\pi$ with the LE function
+$(x+\tfrac12)\log x-x$ in place of $\log x$. Step~5 then makes $\Gamma(x+1)$ a constant multiple of $f$, hence DA,
+contradicting \ref{F4}.
 \end{remark}
 
 \section{Formulas with finitely valued parts}\label{sec:A}
@@ -349,9 +358,9 @@ holes} is an LE formula that may also contain symbols $\mathrm{hole}_1,\dots,\ma
 separately.
 
 \begin{theorem}\label{thm:A}
-Let $E$ be an LE formula with $r$ holes, and let $G_1,\dots,G_r\colon\N\to\R$ be sequences such that, for all large $n$,
-each $G_i(n)$ lies in a finite set $V_i$. Then it is not true that $E(G_1(n),\dots,G_r(n);n)=H_n$ for all large $n$. No
-definedness hypothesis on $E$ is needed.
+Let $\Phi$ be an LE formula with $r$ holes, and let $G_1,\dots,G_r\colon\N\to\R$ be sequences such that, for all large $n$,
+each $G_i(n)$ lies in a finite set $V_i$. Then it is not true that $\Phi(G_1(n),\dots,G_r(n);n)=H_n$ for all large $n$. No
+definedness hypothesis on $\Phi$ is needed.
 \end{theorem}
 
 \begin{corollary}[trigonometric form]\label{cor:A-trig}
@@ -362,15 +371,15 @@ $f(n)\neq H_n$ for infinitely many $n$.
 \end{corollary}
 
 \begin{proof}
-Where $f(n)$ is undefined, $f(n)\neq H_n$. Otherwise each $G_i(n)$ is defined and $f(n)=E(G(n);n)$, where $E$ is $f$ with
+Where $f(n)$ is undefined, $f(n)\neq H_n$. Otherwise each $G_i(n)$ is defined and $f(n)=\Phi(G(n);n)$, where $\Phi$ is $f$ with
 the $G_i$ cut out as holes. Apply Theorem~\ref{thm:A}.
 \end{proof}
 
 \emph{Proof idea for Theorem~\ref{thm:A}} (Appendix~\ref{app:A}). Filling the holes with constants gives finitely many LE
 formulas, and $H_n$ would always equal one of them. Each transition between two of these formulas that occurs infinitely
 often satisfies the step equation $E_j(t+1)=E_i(t)+1/(t+1)$ on a half-line, by the argument of Step~2. A pigeonhole on the
-sequence of chosen formulas produces a period-$p$ equation $E_{k}(t+p)=E_{k}(t)+\sum_{i=1}^p 1/(t+i)$, which Steps~3--5
-rule out.
+sequence of chosen formulas produces a period-$p$ equation $E_{k}(t+p)=E_{k}(t)+\sum_{i=1}^p 1/(t+i)$, which the argument of Steps~3--5
+rules out (Lemma~\ref{lem:period}).
 
 \begin{remark}\label{rem:A}
 (1) The same proof works if each $G_i(n)$ is one of finitely many LE functions of $n$, for example $\cos(\pi n)e^n$:
@@ -381,7 +390,7 @@ becomes $E_j(t+1)=(t+1)E_i(t)$, and the pigeonhole of Lemma~\ref{lem:branch} giv
 half-line for one LE formula $E$; formulas that are eventually $0$ are used only finitely often, since $n!\neq0$. By
 \ref{F1} we may take $E>0$, so $g=\log E$ is LE and $g(t+p)=g(t)+\sum_{i=1}^p\log(t+i)$. Its derivative $\ell=g'$ lies
 in the Hardy field of $g$ (together with $\log t$) and satisfies $\ell(t+p)=\ell(t)+\sum_{i=1}^p1/(t+i)$, which is the
-period equation of Lemma~\ref{lem:period}. Its proof goes through for $\ell$: the midpoint argument makes
+period equation of Lemma~\ref{lem:period}. Its proof goes through for $\ell$: the midpoint argument (Step~2 of the proof of Lemma~\ref{lem:period}) makes
 $\ell(t)-\psi(t+1)$ constant, and $\ell$, as the derivative of an LE function, is a rational function of a finite
 derivative-closed set of germs, hence DA, so $\psi$ would be DA, contradicting \textup{(F4b)}.
 \end{remark}
@@ -442,8 +451,7 @@ sequences. The identity $\lfloor a/b\rfloor=u-\tfrac1\pi\arctan\tan(\pi u)$ with
 into arctan, and by Mazzanti's theorem~\cite{Mazzanti} every Kalm\'ar elementary function is a composition of a few simple
 arithmetic operations, namely $x+y$, $x\mathbin{\dot{-}}y$, $xy$, $\lfloor x/y\rfloor$ and $x^y$, under substitution with
 constants and projections (as quoted in~\cite{PSS}). Prunescu, Sauras-Altuzarra and Shunia~\cite{PSS} reduce the basis to $x+y$, $x\bmod y$ and $2^x$
-(over $\N$ with $0$, constants allowed, $x\bmod0=x$). What Theorem~\ref{thm:arctan} adds is a short explicit formula and a
-formal proof. Here the only non-LE ingredient is a sawtooth at huge arguments; the same works with
+(over $\N$ with $0$, constants allowed, $x\bmod0=x$). The same construction works with
 $\arcsin(\sin\pi x)$.
 \end{remark}
 
@@ -461,19 +469,14 @@ Let $u=2^{n^2}+n$, $G=(2^u+1)^u\bmod 2^{u(n+1)}$ and $F=\lfloor 2^{n(n^2+u)}/G\r
 Fully inlined over $+,\times,\lfloor\cdot/\cdot\rfloor,\bmod,x^y$, this term has $159$ symbols ($25$ distinct subterms).
 \end{proposition}
 
-The proof is elementary (Lean: \lean{IntegerTerm.F\_eq\_factorial}, \lean{IntegerTerm.harmonic\_eq\_term}). Write
-$X=2^u$, $m=2^{n^2}$, so $u=m+n$. Every $\binom uk$ is $<X$, so $G=\sum_{k\le n}\binom ukX^k$. With
-$d=(m+1)\cdots(m+n)=n!\binom un$ one has $n!\,G>dX^n>m^nX^n=2^{n(n^2+u)}\ge(n!-1)G$, which gives $F=n!$. Then
-$FG=dX^n+n!\sum_{k<n}\binom ukX^k$ with the second term $<n!X^n$, and $d=n!+A(n)m+m^2Q$ with $A(n)=n!H_n<m$, so
-$\lfloor FG/(X^nm)\rfloor\equiv A(n)\pmod m$. There is also an explicit term over the minimal basis
+The proof is elementary and follows the same digit reads as Theorem~\ref{thm:arctan} (Appendix~\ref{app:sharp};
+Lean: \lean{IntegerTerm.F\_eq\_factorial}, \lean{IntegerTerm.harmonic\_eq\_term}). There is also an explicit term over the minimal basis
 $\{x+y,\ x\bmod y,\ 2^x\}$ of~\cite{PSS}, with $85$ distinct subterms (Appendix~\ref{app:search}). The term of
-Proposition~\ref{prop:integer-term} needs $x\bmod y$ only with $y$ a power of $2$, plus one remainder by a number that is
-not a power of $2$ (the $n!$ read). So a class with $+,\times,\div$ and $2^x$ needs only binary truncation and one general
-remainder at huge arguments to express $H_n$; this sharpens the reduction in Section~\ref{sec:open}.
+Proposition~\ref{prop:integer-term} uses $x\bmod y$ only with $y$ a power of $2$, apart from one general remainder (the
+$n!$ read); see Section~\ref{sec:open}.
 
-Exhaustive computer searches find no formula for $H_n$ with at most $9$ symbols, even with floor, $\arctan$, $\tan$ and
-exact atoms $\sin(b^n)$, $\cos(b^n)$ (Appendix~\ref{app:search}). Since the searches cannot see formulas with huge
-intermediate values, the minimal size of a formula in the arctan class is known only to lie between $10$ and $205$.
+Exhaustive searches find no formula for $H_n$ with at most $9$ symbols, even with floor, $\arctan$, $\tan$ and
+exact atoms $\sin(b^n)$, $\cos(b^n)$; they cannot see formulas with huge intermediate values (Appendix~\ref{app:search}).
 
 \section{Trigonometric formulas with spread angles}\label{sec:D}
 
@@ -519,8 +522,8 @@ $\cos$ of bounded arguments.
 $<d$, and a cluster point outside that set gives a neighbourhood on which $X$ is bounded and which $y_n$ visits
 infinitely often.
 
-The hypothesis is stated as ``not contained in a definable set of dimension $<d$'' rather than as $\dim_H\Omega>d-1$,
-because the latter does not cover an infinite countable $\Omega$, whose Hausdorff dimension is $0$. When $(y_n)$ is
+We do not use $\dim_H\Omega>d-1$ as the hypothesis, because it excludes infinite countable $\Omega$, which has
+Hausdorff dimension $0$. When $(y_n)$ is
 equidistributed for a measure that gives positive mass to the neighbourhood above, the failures have positive density.
 Functionally related angles, say $a_2=a_1+1$, put $y_n$ on a lower-dimensional $S$, and the theorem is then applied with
 that $S$.
@@ -554,14 +557,14 @@ applies with $d=1$. If it is finite, squaring doubles the distance to it, so the
 Theorem~\ref{thm:A} applies.
 
 \begin{remark}\label{rem:second}
-Corollary~\ref{cor:sin2n} has a second, independent proof via Bianconi's theorem~\cite{Bianconi97}, based on a stronger
-branch lemma (Lemma~\ref{lem:strong-branch}); see Appendix~\ref{app:D}.
+Corollary~\ref{cor:sin2n} has a second proof, sketched in Appendix~\ref{app:D}, via Bianconi's theorem~\cite{Bianconi97} and a stronger
+branch lemma (Lemma~\ref{lem:strong-branch}).
 \end{remark}
 
 \begin{remark}[several constants]\label{rem:several}
 For $J\ge2$ constants $c_1,\dots,c_J$, Corollary~\ref{cor:D}(iv) covers almost every tuple and every formula, and
 Theorem~\ref{thm:A} covers every tuple when the atoms enter only through finitely many sign tests or comparisons (any
-number of constants, any thresholds). Further cases are excluded in Appendix~\ref{app:D}; the remaining ones are
+number of constants, any thresholds). Further cases are sketched in Appendix~\ref{app:D}; the remaining ones are
 discussed in Question~\ref{q:several}.
 \end{remark}
 
@@ -569,7 +572,7 @@ discussed in Question~\ref{q:several}.
 With $E(x,s,c)=\log x+\gamma+s$ and $a_n=\arcsin(H_n-\log n-\gamma)$ one has $E(n,\sin a_n,\cos a_n)=H_n$ and
 $\Omega=\{(0,1)\}$; here $a_n$ is not a formula. The formula of Theorem~\ref{thm:arctan} has the shape
 $E(n,\sin a_j(n),\cos a_j(n))$ with $\arctan$ in $E$, so by Theorem~\ref{thm:D} its outer angles must be thin: its
-sawtooth arguments lie extremely close to multiples of $\pi$, and $\arctan$ reads off the exact distance.
+sawtooth arguments lie very close to multiples of $\pi$, and $\arctan$ reads off the exact distance.
 \end{remark}
 
 \section{Real formulas cannot build a sawtooth}\label{sec:sawtooth}
@@ -638,16 +641,21 @@ real singularities. The following theorem uses no local data.
 
 \begin{theorem}\label{thm:E}
 Let $U\subset\mathbb C$ be open, connected and symmetric ($\overline U=U$), and let $J=U\cap\R$. Let $T$ be a formula in $x$
-built from real constants, $+,-,\times,\div$, $\exp$, $\sin$, $\cos$, the real $\log$ of positive arguments, and functions
-that are real on $J$ and single-valued and holomorphic on $U$ minus a closed countable set (such as $\Gamma$, $1/\Gamma$
-and $\operatorname{erf}$), nested in any way, with $r$ distinct log subterms. Suppose $T$ is defined and equals $E_j$ on
+built from real constants, $+,-,\times,\div$, $\exp$, $\sin$, $\cos$, the real $\log$ of positive arguments, and
+\emph{primitives}, nested in any way, with $r$ distinct log subterms. A primitive is either a function that is real on
+$\R$ and single-valued and holomorphic on $\mathbb C$ minus a closed countable set (such as $\Gamma$, $1/\Gamma$ and
+$\operatorname{erf}$), applied to any subterm, or a function that is real on $J$ and holomorphic on $U$ minus a closed
+countable set, applied to $x$ itself only. Suppose $T$ is defined and equals $E_j$ on
 disjoint open intervals $C_j\subset J$ ($j=0,\dots,m$), with each $E_j$ holomorphic on $U$. If $m\ge2^r$, then $E_j=E_k$
 for some $j\neq k$. In words: on $J$, $T$ follows at most $2^r$ pairwise different functions holomorphic on $U$.
 \end{theorem}
 
 Roots, $|\cdot|$, sign and Heaviside steps belong to the class through $\log$; for odd $m$,
-$y^{1/m}=y\exp((\frac1m-1)\frac12\log y^2)$ uses one logarithm. The class does not contain $\arctan$, $\arcsin$,
-antiderivatives or implicit algebraic functions, and cannot, since $\arctan(\tan\pi x)$ is a sawtooth.
+$y^{1/m}=y\exp((\frac1m-1)\frac12\log y^2)$ uses one logarithm. Apart from primitives applied to $x$ itself, the class
+does not contain $\arctan$, $\arcsin$, antiderivatives or implicit algebraic functions, and cannot, since
+$\arctan(\tan\pi x)$ is a sawtooth. This is also why a primitive defined only on $U$ may not be applied to other subterms:
+for $U$ the unit disc, $\sqrt{1-z^2}$ applied to $\sin10x$ gives $|\cos10x|$, which follows two different entire functions
+with no logarithm.
 
 \emph{Proof idea} (Appendix~\ref{app:sawtooth}). Order the logarithms so that each argument involves only earlier ones.
 Along a path on which the first $k-1$ logarithms return to their real germs, the $k$-th returns with a shift in
@@ -661,14 +669,21 @@ teeth. In particular no real formula is a sawtooth on any half-line, and the sam
 $\lfloor y\rfloor+E(y)$ with $E$ entire, and for any staircase whose pieces are distinct entire functions.
 \end{corollary}
 
+\begin{proof}
+Apply Theorem~\ref{thm:E} with the $U$ of the formula and $C_j$ open subintervals of the teeth; the pieces $y-j$ (or
+$y-j+E(y)$) are pairwise distinct entire functions, hence holomorphic on $U$.
+\end{proof}
+
 \begin{corollary}[$\arctan$ is nowhere a real formula]\label{cor:E2}
-No formula in the class of Theorem~\ref{thm:E} is defined and equal to $\arctan$ on an open interval, and
+No formula in the class of Theorem~\ref{thm:E} whose primitives are all of the first kind (holomorphic on $\mathbb C$
+minus a closed countable set) is defined and equal to $\arctan$ on an open interval, and
 $\arctan\circ\tan$ is not given by such a formula on any interval with more than $2^r$ teeth. The same holds for $\arcsin$
 and $\arccos$.
 \end{corollary}
 
 \begin{proof}
-If $F$ is defined on an open interval $I$ and equals $\arctan$ there, then $T(x)=F(\tan\pi x)$ has $r(T)\le r(F)$
+If $F$ is defined on an open interval $I$ and equals $\arctan$ there, then $T(x)=F(\tan\pi x)$ is again in the class
+(with $U=\mathbb C$, since all primitives of $F$ are of the first kind), has $r(T)\le r(F)$
 logarithms and equals $\pi x-\pi j$ on a subinterval of the $j$-th tooth for every $j$, contradicting
 Theorem~\ref{thm:E}. For $\arcsin$ and $\arccos$ use $\sin\pi x$ instead.
 \end{proof}
@@ -684,10 +699,7 @@ $e^{2\pi ix}$, which is not positive on $\R$, and $\arctan$, whose ambiguity $\p
 it, do build sawtooths. That $\arctan$ is not a real elementary function is classical in
 differential algebra for exp--log towers; Corollary~\ref{cor:E2} is an analytic version that also allows $\sin$ and $\cos$
 of unbounded arguments. We are not aware of it in the literature, with the same caveat as before. The proof of Theorem~\ref{thm:E} adds one step to Khovanskii's
-method~\cite{Khovanskii95}: mirror paths flip the branch shifts of real logarithms. Like
-Theorem~\ref{thm:C}, Theorem~\ref{thm:E} says nothing directly about $H_n$, since a formula for $H_n$ only has to be correct
-at the integers.
-\end{remark}
+method~\cite{Khovanskii95}: mirror paths flip the branch shifts of real logarithms. \end{remark}
 
 \section{Formalization in Lean}\label{sec:lean}
 
@@ -695,7 +707,8 @@ Theorems~\ref{thm:main}, \ref{thm:A} and~\ref{thm:arctan}, Theorem~\ref{thm:C} (
 Appendix~\ref{app:lean}) and Proposition~\ref{prop:rational} are formalized in Lean~4 (v4.36.0)~\cite{Lean4} with Mathlib~\cite{Mathlib} (commit \texttt{fc4f59e}). There is no \texttt{sorry}, and
 \texttt{\#print axioms} reports only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}; a clean
 \lean{lake build} followed by \lean{lake env lean proofs/Axioms.lean} confirms this for all twenty-six theorems listed there. The
-development has about 7,300 lines.
+same holds for Remark~\ref{rem:A}(1), (2) (\lean{TheoremAPlus.lean}) and Proposition~\ref{prop:integer-term}
+(\lean{IntegerTerm.lean}). The development has about 7,300 lines.
 
 For readers who do not use Lean, here is the formal statement of Theorem~\ref{thm:main}, from \lean{Theorem1.lean}:
 \begin{alltt}\small
@@ -707,16 +720,14 @@ real constant, $u+v$, $u\cdot v$, $-u$, $1/u$, $\exp u$, $\log u$ and $\sqrt[m]u
 \lean{some v} if the formula is defined at $x$ with value $v$, and \lean{none} otherwise; this is how partial
 definedness is handled. \lean{e.DefinedNearTop} says that $e$ is defined on some $[a,\infty)$, and \lean{harmonic n} is
 Mathlib's $H_n$, a rational number, viewed as a real number. So the statement says that there is no $N$ such that $e$ is
-defined with value $H_n$ at every integer $n\ge N$, which is Theorem~\ref{thm:main}. A Lean proof without
-\texttt{sorry} is complete, and \texttt{\#print axioms} lists the logical axioms it rests on; the three listed above are
-the standard ones that Mathlib uses throughout.
+defined with value $H_n$ at every integer $n\ge N$, which is Theorem~\ref{thm:main}.
 
 Theorems~\ref{thm:D} and~\ref{thm:E} are formalized in conditional form: their combinatorial and topological parts are
 proved, and the deep inputs are explicit hypotheses of the Lean statements, not axioms.
 \begin{itemize}[leftmargin=*]
 \item \lean{TheoremD.lean} proves the topological core of Theorem~\ref{thm:D}, its $d=1$ and Hausdorff forms, and
   Corollary~\ref{cor:sin2n}, assuming two consequences of the o-minimality of $\RGexp$: (O1) each zero set
-  $Z_y=\{x>0:E(x,y)=\psi(x+1)+\gamma\}$ is bounded or contains a half-line, and (O2) the set $B$ defined in the proof of Theorem~\ref{thm:D} (Appendix~\ref{app:D}) is finite (resp.\ has
+  $Z_y=\{x>0:E(x,y)=\psi(x+1)+\gamma\}$ is bounded or contains a half-line, and (O2) the set $\Sigma$ defined in the proof of Theorem~\ref{thm:D} (Appendix~\ref{app:D}) is finite (resp.\ has
   Hausdorff dimension $\le d-1$).
 \item \lean{TheoremECore.lean} proves Steps~1--4 of Theorem~\ref{thm:E} on an abstract path system with a sign-flipping
   mirror involution; Step~0 (countably many singular points) and continuation along paths are fields of the structure,
@@ -735,28 +746,18 @@ proved, and the deep inputs are explicit hypotheses of the Lean statements, not 
 \item \lean{TheoremE1.lean} proves the depth-one case of Theorem~\ref{thm:E} with the bound $2^r$ unconditionally, on top of
   \lean{TheoremC.lean}, with no assumption on the orders of zeros.
 \end{itemize}
-Not formalized: Theorem~\ref{thm:hardyfield}, Corollary~\ref{cor:E}, the Gabrielov step of
-Corollary~\ref{cor:C}, Corollary~\ref{cor:D}(i) beyond one linear angle (several or polynomial angles need Weyl
-equidistribution), Corollary~\ref{cor:D}(ii), (iv) (equidistribution), the second proof in Remark~\ref{rem:second}, and
-Steps 1--4 of Proposition~\ref{prop:rexp-da}, and the deep inputs named above: (O1) and (O2) (o-minimality of $\RGexp$, absent from Mathlib) and analytic continuation
-along paths for Theorem~\ref{thm:E} at log depth $\ge2$. \lean{TheoremAPlus.lean} adds Remark~\ref{rem:A}(1) and~(2), and
-\lean{IntegerTerm.lean} proves Proposition~\ref{prop:integer-term} for every $n\ge1$.
+Not formalized: Theorem~\ref{thm:hardyfield} and Corollary~\ref{cor:E}; the Gabrielov step of Corollary~\ref{cor:C};
+Corollary~\ref{cor:D}(i) beyond one linear angle, and (ii) and (iv), which need equidistribution theorems; Steps~1--4 of
+Proposition~\ref{prop:rexp-da}; the second proof in Remark~\ref{rem:second}; and the deep inputs (O1), (O2)
+(o-minimality of $\RGexp$, absent from Mathlib) and analytic continuation along paths (Theorem~\ref{thm:E} at log depth
+$\ge2$).
 
-The file names follow an earlier numbering: \lean{Theorem1}, \lean{TheoremA}, \lean{TheoremC}, \lean{TheoremD} and
-\lean{TheoremE} correspond to Theorems~\ref{thm:main}, \ref{thm:A}, \ref{thm:C}, \ref{thm:D} and~\ref{thm:E}. Appendix~\ref{app:lean}
-lists all files.
-
-
-\emph{Design choices.} Any real number may appear as a constant. Real $m$-th roots are primitive, including odd roots of
-negative numbers, so the class is not restricted to $\exp(\log u/m)$ with $u>0$. Evaluation is partial
-(\texttt{Option}~$\mathbb{R}$). Theorem~\ref{thm:main} assumes the formula is defined on a half-line $[a,\infty)$;
-Theorem~\ref{thm:A} removes this hypothesis. Appendix~\ref{app:lean} also outlines the structure of the main proofs.
+The file names follow an earlier numbering (\lean{Theorem1} is Theorem~\ref{thm:main}, \lean{TheoremA} is
+Theorem~\ref{thm:A}, and so on). Appendix~\ref{app:lean} lists all files and outlines the main proofs.
 
 \section{Open problems}\label{sec:open}
 
-Theorem~\ref{thm:E} shows that no real formula is a sawtooth on an interval, and Theorem~\ref{thm:D} shows that a formula
-whose outer angles are spread cannot give $H_n$. What remains is formulas that are correct only at the integers and whose
-angles are thin.
+The remaining case is that of formulas that are correct only at the integers and whose outer angles are thin.
 
 \begin{question}[thin angles]\label{q:nested}
 Is there a formula built from real constants, $+,-,\times,\div$, real roots of fixed index, $\exp$, $\log$, $\sin$ and
@@ -765,17 +766,17 @@ logarithm, that equals $H_n$ for all large $n$?
 \end{question}
 
 By Theorem~\ref{thm:D}, the outer angle vector of such a formula would have to pile up on a set of lower dimension inside
-the set $B$ from the proof of Theorem~\ref{thm:D} (Appendix~\ref{app:D}), without eventually lying in a definable set of that dimension; for example, all angles
-could converge modulo $2\pi$ while the information sits in the rate of approach. By Theorem~\ref{thm:E}, the formula could
-not be a sawtooth on any interval, so it would have to exploit coincidences at the specific points where it is evaluated.
+the set $\Sigma$ from the proof of Theorem~\ref{thm:D} (Appendix~\ref{app:D}), without eventually lying in a definable set of that dimension; for example, all angles
+could converge modulo $2\pi$ while the information sits in the rate of approach. By Remark~\ref{rem:sealed}, it would
+have to use the continuous value of a trigonometric term at infinitely many arguments, as the formula of
+Theorem~\ref{thm:arctan} does with $\arctan$. By Theorem~\ref{thm:E}, it could not be a sawtooth on any interval, so it
+would have to exploit coincidences at the specific points where it is evaluated.
 
 By~\cite{PSS}, the Kalm\'ar elementary functions are exactly the closure of $x+y$, $x\bmod y$ and $2^x$ under composition
 (over $\N$ with $0$; $x\bmod0=x$). The class in Question~\ref{q:nested} already has $x+y$ and $2^x$, and $x\bmod y=y\{x/y\}$.
 Hence, if some formula in the class computes $x\bmod y$ on all positive integers, then every Kalm\'ar elementary function of
-$n$ has a formula in the class, and so does $H_n$. Section~\ref{sec:kalmar} sharpens this: binary truncation $x\bmod2^k$
-and a single general remainder at huge arguments suffice. Conversely, Remark~\ref{rem:sealed} and Theorem~\ref{thm:D}
-show that such a construction would have to use the continuous value of a trigonometric term at infinitely many
-arguments, with thin angles, as the formula of Theorem~\ref{thm:arctan} does with $\arctan$. We expect the answer to be
+$n$ has a formula in the class, and so does $H_n$. By Proposition~\ref{prop:integer-term}, binary truncation
+$x\bmod2^k$ and a single general remainder at huge arguments already suffice for $H_n$. We expect the answer to be
 negative, but have neither a proof nor a construction. Richardson~\cite{Richardson} and Laczkovich~\cite{Laczkovich} show
 that zero-testing is undecidable for closely related term classes; they simulate the integers with $\sin(\pi x)$ but do not
 build an exact floor, and undecidability does not settle the question in either direction. Real-variable tools are
@@ -830,7 +831,9 @@ these reviews are not a substitute for expert refereeing.
 
 \section{Proof of Theorem~\ref{thm:A}}\label{app:A}
 
-The proof needs three lemmas, which use only \ref{F1}, \ref{F3}, \textup{(F4a)} and \textup{(F4b)}.
+The proof needs three lemmas, which use only \ref{F1}--\ref{F3}, \textup{(F4a)} and \textup{(F4b)}. The proof of
+Lemma~\ref{lem:period} follows the Lean route: in place of the limit argument of Step~4 of Theorem~\ref{thm:main} it uses
+a sign argument that needs only \ref{F1}.
 
 \begin{lemma}[definedness dichotomy]\label{lem:dichotomy}
 Every LE formula is either defined at every point of some $[a,\infty)$ or undefined at every point of some $[a,\infty)$.
@@ -844,7 +847,7 @@ $\sqrt[m]{u}$: if $u$ is eventually undefined, so is the result; if $u$ is defin
 eventually $=0$, $>0$ or $<0$, and in each case the result is eventually defined or eventually undefined.
 \end{proof}
 
-\begin{lemma}[period-$p$ version of Steps 2--5]\label{lem:period}
+\begin{lemma}[period-$p$ version of Steps 3--5]\label{lem:period}
 There is no LE formula $e$ and integer $p\ge1$ with $e(t+p)=e(t)+\sum_{i=1}^p\frac{1}{t+i}$ for all real $t$ in some
 $[T,\infty)$.
 \end{lemma}
@@ -854,10 +857,11 @@ $[T,\infty)$.
 
 \emph{Step 2 ($q$ is constant).} Suppose $q(x)<q(y)$ with $x,y\ge T$; let $c$ be the midpoint of $q(x)$ and $q(y)$, and $\delta=(q(y)-q(x))/2$. The LE
 formula $h(t)=e(t)-\log t-c$ is defined on a half-line, and by \textup{(F4a)} $|\psi(t+1)-\log t|<\delta$ for large $t$.
-Then $h(x+kp)<0<h(y+kp)$ for all large $k$, so $h$ takes both signs arbitrarily far out, contradicting \ref{F1}. Hence
+Since $q(x+kp)=q(x)$, we get $h(x+kp)=(q(x)-c)+(\psi(x+kp+1)-\log(x+kp))<-\delta+\delta=0$
+for all large $k$, and likewise $h(y+kp)>0$, so $h$ takes both signs arbitrarily far out, contradicting \ref{F1}. Hence
 $q\equiv C$.
 
-\emph{Step 3 (contradiction).} Now $\psi(t)=e(t-1)-C$ on a half-line, and $\psi$ would be DA by \ref{F3}, contradicting \textup{(F4b)}.
+\emph{Step 3 (contradiction).} Now $\psi(t)=e(t-1)-C$ on a half-line, the right side is LE by \ref{F2}, and $\psi$ would be DA by \ref{F3}, contradicting \textup{(F4b)}.
 \end{proof}
 
 \begin{lemma}[finite-branch lemma]\label{lem:branch}
@@ -871,17 +875,19 @@ often.
 \emph{Step 2 (good transitions).} For each pair $(i,j)$ the LE formula $D_{ij}(t)=E_j(t+1)-E_i(t)-1/(t+1)$ vanishes at $n$ whenever $k(n)=i$ and
 $k(n+1)=j$. By Lemma~\ref{lem:dichotomy} and \ref{F1}, $D_{ij}$ is eventually undefined, eventually $0$, or eventually
 nonzero; in the first and last cases the step $i\to j$ occurs only finitely often. Call $(i,j)$ \emph{good} if $D_{ij}=0$
-on a half-line. For $n\ge M$ every transition $k(n)\to k(n+1)$ is good.
+on a half-line. There are finitely many pairs, so there is $M$ such that every transition $k(n)\to k(n+1)$ with
+$n\ge M$ is good.
 
 \emph{Step 3 (pigeonhole).} By pigeonhole, $k(n_1)=k(n_1+p)=k_0$ for some $n_1\ge M$ and $p\ge1$.
-Chaining the $p$ good transitions for real $t$ beyond a common bound $T$ gives
+Each of the $p$ good transitions $k(n_1+i)\to k(n_1+i+1)$ gives an identity on a half-line, with both sides defined
+there. Chaining them for real $t$ beyond a common bound $T$ gives
 $E_{k_0}(t+p)=E_{k_0}(t)+\sum_{i=1}^p\frac1{t+i}$ on $[T,\infty)$, contradicting Lemma~\ref{lem:period}.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:A}]
-For each $\varepsilon\in V_1\times\dots\times V_r$ let $E_\varepsilon$ be $E$ with $\mathrm{hole}_i$ replaced by the
-constant $\varepsilon_i$; it is an LE formula. Evaluation is compositional, so $E(G(n);n)=E_{\varepsilon(n)}(n)$ with
-$\varepsilon(n)=(G_1(n),\dots,G_r(n))$ for large $n$. Lemma~\ref{lem:branch} applies to the finitely many $E_\varepsilon$.
+For each $\varepsilon\in V_1\times\dots\times V_r$ let $\Phi_\varepsilon$ be $\Phi$ with $\mathrm{hole}_i$ replaced by the
+constant $\varepsilon_i$; it is an LE formula. Evaluation is compositional, so $\Phi(G(n);n)=\Phi_{\varepsilon(n)}(n)$ with
+$\varepsilon(n)=(G_1(n),\dots,G_r(n))$ for large $n$. Lemma~\ref{lem:branch} applies to the finitely many $\Phi_\varepsilon$.
 \end{proof}
 
 \section{Proofs for Section~\ref{sec:sharp}}\label{app:sharp}
@@ -891,13 +897,17 @@ $\varepsilon(n)=(G_1(n),\dots,G_r(n))$ for large $n$. Lemma~\ref{lem:branch} app
 $\binom Mk\le M^k/k!\le T/(4^n k!)<T/2$. So the fractional part of $(T+1)^M/T^{n+1}$ is $(C+\delta)/T$ with
 $C=\binom Mn$ and $0<\delta<1$. It is below $\tfrac12$, so $G=T/(C+\delta)$.
 
-\emph{Step 2 (rounding).} Since $T=4^nM^n$, $T/C$ lies in $[4^nn!,\,4^nn!(1+n^2/M))$, and $M=2^{4n^2-2}$ is far larger than
-$4^nn!\,n^2$. With the small correction from $\delta$ this gives $|G-4^nn!|<\tfrac12$, so $F=4^nn!$.
+\emph{Step 2 (rounding).} Since $T=4^nM^n$, $T/C=4^nn!\prod_{j<n}(1-j/M)^{-1}\in[4^nn!,\,4^nn!(1+n^2/M))$, and
+$G=(T/C)(1+\delta/C)^{-1}$. Hence $|G-4^nn!|\le4^nn!\,(n^2/M+2/C)<\tfrac12$ for $n\ge2$, since $M=2^{4n^2-2}$ and
+$C=\binom Mn$ are huge compared with $4^nn!\,n^2$. For $n=1$, $T/C=4$, $\delta=\tfrac1{16}$ and $G=\tfrac{256}{65}$.
+In all cases $F=4^nn!$.
 
-\emph{Step 3 (binomial read).} The digits of $(T_2+1)^{B+n}$ in base $T_2$ below position $n$ are tiny, so
-$\saw A\in(0,\tfrac12)$ and $Y=\operatorname{round}(A)\equiv\binom{B+n}n\pmod{T_2}$.
+\emph{Step 3 (binomial read).} $A=\sum_k\binom{B+n}kT_2^{k-n}$, and the terms with $k\ge n$ are integers. The rest,
+$\sum_{k<n}\binom{B+n}kT_2^{k-n}$, is positive and at most $n(B+n)^{n-1}/T_2<\tfrac12$, since $B=2^{4n^2}$ and
+$T_2=2^{6n^3}$. So $\saw A\in(0,\tfrac12)$ and $Y=\operatorname{round}(A)\equiv\binom{B+n}n\pmod{T_2}$.
 
-\emph{Step 4 (Stirling digit).} By~\eqref{eq:stirling}, $n!\binom{B+n}{n}=n!+\stir{n+1}{2}B+QB^2$ with $Q\in\Z$. Hence
+\emph{Step 4 (Stirling digit).} Write $Y=\binom{B+n}n+T_2R$ with $R\in\Z$. By~\eqref{eq:stirling},
+$n!\binom{B+n}{n}=n!+\stir{n+1}{2}B+QB^2$ with $Q\in\Z$. Hence
 $F(Y-1)/B^2=4^n\stir{n+1}2/B+(\text{integer})$, where the integer part includes $F\,T_2(\cdots)/B^2$, an integer because
 $6n^3+2n\ge8n^2$. Since $0<4^n\stir{n+1}2/B<\tfrac12$, the last sawtooth returns $4^n\stir{n+1}{2}/B$, and multiplying by
 $B/F$ gives $\stir{n+1}2/n!=H_n$.
@@ -906,14 +916,21 @@ $B/F$ gives $\stir{n+1}2/n!=H_n$.
 \end{proof}
 
 \begin{proof}[Proof of Proposition~\ref{prop:integer-term}]
-\emph{Step 1 (the binomial digit).} $G=\sum_{j\le n}\binom uj2^{uj}=2^{un}(C+\delta)$ with $C=\binom{2^{n^2}+n}{n}$ and
-$0<\delta<1$, because $\binom uj<2^u$.
+Write $X=2^u$ and $m=2^{n^2}$, so $u=m+n$, and let $d=(m+1)\cdots(m+n)$.
 
-\emph{Step 2 (the factorial).} With $B=2^{n^2}$ we have $n!\,C=(B+1)\cdots(B+n)>B^n$ and $B^n/(C+\delta)>n!-1$, so $F=n!$.
+\emph{Step 1 (the binomial digit).} Every $\binom uj$ is $<X$, so the digits of $(X+1)^u$ in base $X$ are the
+$\binom uj$, and $G=\sum_{j\le n}\binom ujX^j=X^n(C+\delta)$ with $C=\binom un=d/n!$ and $0<\delta<1$.
 
-\emph{Step 3 (the Stirling digit).} Then
-$\lfloor FG/2^{un}\rfloor=(B+1)\cdots(B+n)+k$ with $0\le k<n!$, and by~\eqref{eq:stirling} the base-$B$ digit in position
-one is $\stir{n+1}2$, since $n!+k<B$ and $\stir{n+1}2<B$.
+\emph{Step 2 (the factorial).} Since $2^{n(n^2+u)}=m^nX^n$, we have $F=\lfloor m^n/(C+\delta)\rfloor+1$, and $F=n!$
+means $n!-1\le m^n/(C+\delta)<n!$. The upper bound holds because $n!(C+\delta)>n!C=d>m^n$. For the lower bound,
+$(n!-1)(C+\delta)<(n!-1)(C+1)<d-C+n!$, so it suffices that $d-m^n\le C-n!$. Now
+$d/m^n=\prod_{j\le n}(1+j/m)\le e^{n(n+1)/2m}\le1+n(n+1)/m$, so $d-m^n\le n(n+1)m^{n-1}$, while $C>m^n/n!$. The
+inequality $n(n+1)m^{n-1}+n!\le m^n/n!$ holds for $m=2^{n^2}$ and $n\ge2$, and $n=1$ is checked directly ($G=25$, $F=1$).
+
+\emph{Step 3 (the Stirling digit).} Now $FG=dX^n+k'$ with $k'=n!\,\delta X^n<n!\,X^n$, so
+$\lfloor FG/X^n\rfloor=d+k$ with $0\le k<n!$. By~\eqref{eq:stirling}, $d=n!+\stir{n+1}2m+Qm^2$ with $Q\in\Z$. Since
+$n!+k<2\cdot n!\le m$ and $\stir{n+1}2=n!H_n<m$, we get $\lfloor FG/(X^nm)\rfloor=\stir{n+1}2+Qm$, and reducing
+modulo $m$ and dividing by $F=n!$ gives $H_n$.
 \end{proof}
 
 \section{Proofs for Section~\ref{sec:D}}\label{app:D}
@@ -925,9 +942,9 @@ Put $\Delta(x,y)=E(x,y)-\psi(x+1)-\gamma$, which is definable; $E(n,y_n)=H_n$ me
 contains no half-line, so $X(y)=\sup(Z_y\cup\{0\})<\infty$.
 
 \emph{Step 2 (the bound is continuous off a small set).} $X$ is definable. The set of points of $S$ where $X|_S$ is discontinuous, together with the frontier of $S$, is a
-definable set $B$ of dimension $<d$~\cite[Ch.~4]{vdDries}.
+definable set $\Sigma$ of dimension $<d$~\cite[Ch.~4]{vdDries}.
 
-\emph{Step 3 (a good cluster point).} By hypothesis there is $y^*\in\Omega\setminus B$. Since $\Omega\subset\overline S$ and $y^*\notin\partial S$, we have
+\emph{Step 3 (a good cluster point).} By hypothesis there is $y^*\in\Omega\setminus\Sigma$. Since $\Omega\subset\overline S$ and $y^*\notin\partial S$, we have
 $y^*\in S$, and $X|_S$ is continuous at $y^*$, so $X\le M$ on $U\cap S$ for an open $U\ni y^*$.
 
 \emph{Step 4 (conclusion).} $y_n\in U\cap S$ for infinitely many $n>M$, and for those $n$, $n\notin Z_{y_n}$.
@@ -939,30 +956,39 @@ $0$ are finite.
 \begin{proof}[Proof of Corollary~\ref{cor:D}]
 (i) By Weyl's theorem in its orbit-closure form~\cite{Weyl16,Leibman05}, the closure of the angle vector modulo $2\pi$ is a
 finite union $S$ of translates of a subtorus, on which the sequence is equidistributed, so $\Omega=S$ is semialgebraic of
-full dimension $d$. Inner trigonometry is also allowed when it does not shrink $\Omega$; for instance
-$(n+\sin n)\bmod2\pi$ is the image of an equidistributed sequence under the surjective map $\theta\mapsto\theta+\sin\theta$.
+full dimension $d=\dim S$, and Theorem~\ref{thm:D} applies with this $S$. Inner trigonometry can sometimes be handled the same way: for the angle $n+\sin n$, $\Omega$ is the image of the circle
+under $\theta\mapsto\theta+\sin\theta$, which is the whole circle, and Theorem~\ref{thm:D} applies with $d=1$.
 
-(ii) By Boshernitzan's criterion~\cite{Bosh94}, $a(n)/2\pi$ is equidistributed modulo $1$ unless $a/2\pi-p=O(\log x)$ for
-some $p\in\mathbb Q[x]$. In that case $r=a-2\pi p$ either tends to $\pm\infty$ with $r'\to0$, so that $\Omega$ is the whole
-circle along each residue class, or $r$ has a limit. In the latter case
-$\sin(\theta+r)=\sin\theta\cos r+\cos\theta\sin r$ moves the bounded $r$ into $E$, ($\star$) holds by the DA route on a
-half-line where $r$ is bounded, and the remaining angle $2\pi p(n)$ takes finitely many values modulo $2\pi$.
+(ii) By Boshernitzan's criterion~\cite{Bosh94}, $a(n)/2\pi$ is equidistributed modulo $1$, so that $\Omega$ is the
+circle and Theorem~\ref{thm:D} applies with $d=1$, unless $a/2\pi-p=O(\log x)$ for some $p\in\mathbb Q[x]$. In that case
+let $q$ be a common denominator of the coefficients of $p$, and $r=a-2\pi p$, an element of a Hardy field. If
+$r\to\pm\infty$, then $r'\to0$, since $r\preccurlyeq\log x$ in a Hardy field implies $r'\preccurlyeq1/x$~\cite{Rosenlicht}, and along each residue class of $n$ modulo $q$ the angle $a(n)$ is $r(n)$ plus a constant
+modulo $2\pi$, so its values are dense modulo $2\pi$; $\Omega$ is again the circle and Theorem~\ref{thm:D} applies with
+$d=1$. If $r$ has a finite limit, write $\sin a=\sin(2\pi p)\cos r+\cos(2\pi p)\sin r$ (and similarly for $\cos a$),
+so that the bounded $r$ moves into $E$. On a half-line where $r$ stays in a compact interval, $\sin r$ and $\cos r$ are
+compositions with restricted analytic functions, hence $\RGexp$-definable, and they are DA. So the new $E$ is definable,
+($\star$) holds by the DA route, and the new angle $2\pi p(n)$ takes finitely many values modulo $2\pi$; Theorem~\ref{thm:D} applies
+with $S$ that finite set and $d=0$.
 
 (iii) This is Corollary~\ref{cor:sin2n}.
 
-(iv) Diagonal doubling on the torus is ergodic, so almost every orbit is equidistributed and $\Omega$ is the whole torus.
+(iv) Diagonal doubling on the torus is ergodic, so almost every orbit is equidistributed, $\Omega$ is the whole torus,
+and Theorem~\ref{thm:D} applies with $S=(S^1)^J$.
 For $c\theta^n$ use Koksma's metric theorem~\cite[Ch.~1, \S4]{KN74} and the same $L^2$ estimate for several angles.
 \end{proof}
 
 \begin{proof}[Proof of Corollary~\ref{cor:sin2n}]
-Let $\Omega$ be the cluster set of $z_n=e^{i2^nc}$ on the unit circle; it is closed and invariant under $z\mapsto z^2$.
+Replacing $c$ by $c/q$ for a common denominator $q$ of the rational multiples, every atom is a polynomial in
+$\cos(2^nc)$ and $\sin(2^nc)$, so we may assume the atoms are these two. Let $\Omega$ be the cluster set of $z_n=e^{i2^nc}$ on the unit circle; it is closed and invariant under $z\mapsto z^2$.
 
 \emph{Case 1 ($\Omega$ infinite).} Theorem~\ref{thm:D} applies with $d=1$.
 
-\emph{Case 2 ($\Omega$ finite).} Let $\delta$ be the least distance
-between its points ($\delta=1$ if $|\Omega|=1$) and take $\varepsilon<\min(\delta/4,1/4)$. Eventually
-$z_n=p_ne^{2\pi ie_n}$ with $p_n\in\Omega$ and $|e_n|<\varepsilon$; squaring gives $p_{n+1}=p_n^2$ and $e_{n+1}=2e_n$, so
-$e_n=0$ eventually, and $z_n$ eventually lies in the finite set $\Omega$. Then Theorem~\ref{thm:A} applies.
+\emph{Case 2 ($\Omega$ finite).} Measure angles in turns, in $\R/\Z$. Let $\delta\le\tfrac12$ be the least distance
+between distinct points of $\Omega$ ($\delta=\tfrac12$ if $|\Omega|=1$) and take $\varepsilon<\delta/4$. Eventually
+$z_n=p_ne^{2\pi ie_n}$ with $p_n\in\Omega$ and $|e_n|<\varepsilon$, since otherwise compactness gives a cluster point
+outside $\Omega$. As $\Omega$ is invariant, $p_n^2\in\Omega$, and $p_n^2$ and $p_{n+1}$ are within $|2e_n|+|e_{n+1}|<3\varepsilon<\delta$
+turns, so $p_{n+1}=p_n^2$. Then $e_{n+1}\equiv2e_n\pmod1$ with $|e_{n+1}-2e_n|<\tfrac34$, so $e_{n+1}=2e_n$. A nonzero $e_n$
+would double until it exceeds $\varepsilon$, so $e_n=0$ eventually, and $z_n$ eventually lies in the finite set $\Omega$. Then Theorem~\ref{thm:A} applies.
 \end{proof}
 
 \subsection*{A stronger branch lemma and a second proof of Corollary~\ref{cor:sin2n}}
@@ -977,6 +1003,11 @@ Every function $f\colon(a,\infty)\to\R$ definable in $\R_{\exp}$, with parameter
 \end{proposition}
 
 \begin{proof}
+\emph{Plan.} Step~1 writes the graph of $f$ as a projection of the zero set $S$ of finitely many exponential polynomials
+and fixes a curve $\tilde\sigma$ in $S$ above the graph that is as generic as possible. Steps~2--4 show that $S$ has full
+rank $N$ along $\tilde\sigma$, so that near the curve $S$ is a graph over $x$ (Step~3 is a local-structure fact used in
+Step~4). Step~5 concludes by implicit differentiation.
+
 Write $w=(w_1,\dots,w_N)$ and let $A$ be the ring of functions $Q(x,w,e^x,e^{w_1},\dots,e^{w_N})$ on $\R^{1+N}$ with $Q$ a
 real polynomial. $A$ is a quotient of a polynomial ring, so it is Noetherian, and it is closed under $\partial/\partial x$
 and $\partial/\partial w_j$. Germs at $+\infty$ of unary definable functions form a Hardy field $\mathcal H$ by
@@ -987,23 +1018,23 @@ without negations, replacing $t>0$ by $\exists s\,(ts^2=1)$, each subterm $\exp(
 disjunctions, the graph is a finite union of projections $\pi(V_l)$, where $\pi(x,w)=(x,w_1)$ and each $V_l$ is the common
 zero set of finitely many elements of $A$. One $l$ covers $(x,f(x))$ for all large $x$ by o-minimality; fix it and write
 $V=V_l$. Since $\pi(V)$ lies in the graph, $w_1=f(x)$ on $V$. A \emph{witness} is a definable curve
-$\tilde\gamma(x)=(x,\gamma(x))\in V$ for large $x$; one exists by definable choice. For a witness let
-$\mathfrak p_\gamma=\{g\in A: g(\tilde\gamma(x))=0\text{ for large }x\}$, a prime ideal since $\mathcal H$ is a field. By
-Noetherianity choose a witness $\gamma$ with $\mathfrak p=\mathfrak p_\gamma$ maximal among these ideals, and let
+$\tilde\sigma(x)=(x,\sigma(x))\in V$ for large $x$; one exists by definable choice. For a witness let
+$\mathfrak p_\sigma=\{g\in A: g(\tilde\sigma(x))=0\text{ for large }x\}$, a prime ideal since $\mathcal H$ is a field. By
+Noetherianity choose a witness $\sigma$ with $\mathfrak p=\mathfrak p_\sigma$ maximal among these ideals, and let
 $g_1,\dots,g_r$ generate $\mathfrak p$ and $S=\{g_1=\dots=g_r=0\}$. The equations defining $V$ vanish along
-$\tilde\gamma$, so they lie in $\mathfrak p$. Hence $\tilde\gamma\subset S\subset V$, and every witness
+$\tilde\sigma$, so they lie in $\mathfrak p$. Hence $\tilde\sigma\subset S\subset V$, and every witness
 $\delta$ with values in $S$ has $\mathfrak p_\delta\supseteq\mathfrak p$, hence $\mathfrak p_\delta=\mathfrak p$.
 
-\emph{Step 2 (constant rank).} Let $J$ be the Jacobian of $(g_1,\dots,g_r)$ in $(x,w)$; its entries lie in $A$. Let $\rho$ be
-the largest size of a minor of $J$ that is not eventually zero along $\tilde\gamma$. Differentiating $g_i(\tilde\gamma)=0$
-shows that $J(1,\gamma')^{\mathsf T}=0$. View $J(\tilde\gamma)$ as a matrix over the field $\mathcal H$; its rank is $\rho$,
-and its $x$-column is the combination of the $w$-columns with coefficients $-\gamma_j'\in\mathcal H$. So we may take a $\rho\times\rho$ minor $M\notin\mathfrak p$ using rows $I$ and $w$-columns only. Every
-$(\rho+1)$-minor of $J$ lies in $A$ and vanishes along $\tilde\gamma$, so it lies in $\mathfrak p$ and vanishes on $S$.
+\emph{Step 2 (constant rank).} Let $\mathrm{Jac}$ be the Jacobian of $(g_1,\dots,g_r)$ in $(x,w)$; its entries lie in $A$. Let $\rho$ be
+the largest size of a minor of $\mathrm{Jac}$ that is not eventually zero along $\tilde\sigma$. Differentiating $g_i(\tilde\sigma)=0$
+shows that $\mathrm{Jac}(1,\sigma')^{\mathsf T}=0$. View $\mathrm{Jac}(\tilde\sigma)$ as a matrix over the field $\mathcal H$; its rank is $\rho$,
+and its $x$-column is the combination of the $w$-columns with coefficients $-\sigma_j'\in\mathcal H$. So we may take a $\rho\times\rho$ minor $M\notin\mathfrak p$ using rows $I$ and $w$-columns only. Every
+$(\rho+1)$-minor of $\mathrm{Jac}$ lies in $A$ and vanishes along $\tilde\sigma$, so it lies in $\mathfrak p$ and vanishes on $S$.
 Let $W=\{g_i=0\ (i\in I),\ M\ne0\}$. This is a manifold of dimension $N+1-\rho$, with local coordinates $x$ and the
 $N-\rho$ variables $u_1,\dots,u_e$ among the $w_j$ not used by $M$.
 
 \emph{Step 3 ($S$ is open in $W$).} For $j\notin I$ let $h_j=g_j|_W$. By the Schur complement formula, $M$ times a
-derivative of $h_j$ in a coordinate of $W$ is a $(\rho+1)$-minor of $J$, hence an element of $\mathfrak p$, hence of the form
+derivative of $h_j$ in a coordinate of $W$ is a $(\rho+1)$-minor of $\mathrm{Jac}$, hence an element of $\mathfrak p$, hence of the form
 $\sum_la_lg_l$ with $a_l\in A$. On $W$ this reads $\partial h=Bh$ with $B$ analytic. A solution of this linear system that
 vanishes at one point vanishes on the connected component of $W$ through it. So $S\cap W$ is a union of components of
 $W$, and in particular, for each $x$, the fibre $S_x$ coincides with the manifold $W_x$ near each of its points with $M\ne0$.
@@ -1014,14 +1045,14 @@ $M(x,q(x))\ne0$ for large $x$, so by Step 3 the point $q(x)$ is an interior mini
 For $\phi\in A$ write $D_k\phi=M\,\partial_{u_k}(\phi|_{W_x})$; by the Schur complement formula again it is the determinant of
 the matrix of $M$ bordered by the column $\partial_{u_k}g_I$ and the row $(\partial_v\phi,\partial_{u_k}\phi)$, where $v$ are
 the variables of $M$, so $D_k\phi\in A$ and $D_k$ is $\R$-linear. The elements $D_k\phi_c$ vanish along $q$, so lie in
-$\mathfrak p$ and vanish along $\tilde\gamma$. Since $\phi_c=\phi_0-2\sum_ic_iw_i+|c|^2$, taking $c=0$ and $c$ a unit
+$\mathfrak p$ and vanish along $\tilde\sigma$. Since $\phi_c=\phi_0-2\sum_ic_iw_i+|c|^2$, taking $c=0$ and $c$ a unit
 vector and subtracting gives $D_kw_i\in\mathfrak p$ for every $i$. But for $w_i=u_k$ the bordering row is $(0,1)$, so
 $D_ku_k=M\notin\mathfrak p$. Hence there is no $u_k$: $e=0$ and $\rho=N$.
 
-\emph{Step 5 (the ADE).} With $\rho=N$, the $N$ equations $g_i(\tilde\gamma)=0$, $i\in I$, have invertible Jacobian $M$ in
-$w$, and differentiating them gives $\gamma'$ as a rational function of entries of $J$ along $\tilde\gamma$. So the field
-$K=\R(x,e^x,\gamma_j,e^{\gamma_j})\subset\mathcal H$ is closed under $d/dx$, since each generator has its derivative in $K$
-($(e^{\gamma_j})'=\gamma_j'e^{\gamma_j}$). It has transcendence degree at most $2N+2$ over $\R$ and contains $f=\gamma_1$
+\emph{Step 5 (the ADE).} With $\rho=N$, the $N$ equations $g_i(\tilde\sigma)=0$, $i\in I$, have invertible Jacobian $M$ in
+$w$, and differentiating them gives $\sigma'$ as a rational function of entries of $\mathrm{Jac}$ along $\tilde\sigma$. So the field
+$K=\R(x,e^x,\sigma_j,e^{\sigma_j})\subset\mathcal H$ is closed under $d/dx$, since each generator has its derivative in $K$
+($(e^{\sigma_j})'=\sigma_j'e^{\sigma_j}$). It has transcendence degree at most $2N+2$ over $\R$ and contains $f=\sigma_1$
 and all its derivatives, so $f,f',\dots,f^{(2N+2)}$ satisfy a nonzero polynomial relation. Step~5 is formalized in Lean
 (\lean{RexpDA.lean}); Steps 1--4 enter there as a named hypothesis.
 \end{proof}
@@ -1041,19 +1072,37 @@ H\"older's theorem~\ref{F4}. For an LE formula $E$ the proposition is not needed
 By uniform finiteness, the same holds for an $\R_{\exp}$-definable family $F_t$ of finite sets: $H_n\in F_n$ for only
 finitely many $n$.
 
-The second proof of Corollary~\ref{cor:sin2n} closes the case left open in the first version of this paper: one
-constant, with a non-analytic $\Phi$ satisfying the step equation on a whole arc. Let $D(u,v)=(2u^2-1,2uv)$, so that
-$x_n=(\cos2^nc,\sin2^nc)$ satisfies $x_{n+1}=Dx_n$, and consider the \emph{step equation}
-$\Psi(t,x)=\Phi(t+1,Dx)-\Phi(t,x)-1/(t+1)=0$, which holds at $(n,x_n)$ if $\Phi(n,x_n)=H_n$ for all large $n$.
+\emph{Second proof of Corollary~\ref{cor:sin2n} (sketch).} This argument applies to any $\R_{\exp}$-definable
+$\Phi(t,u,v)$, including non-analytic ones that satisfy the step equation below on a whole arc. Let
+$D(u,v)=(2u^2-1,2uv)$, so that $x_n=(\cos2^nc,\sin2^nc)$ satisfies $x_{n+1}=Dx_n$, and let
+$\Psi(t,x)=\Phi(t+1,Dx)-\Phi(t,x)-1/(t+1)$. If $\Phi(n,x_n)=H_n$ for all large $n$, then $\Psi(n,x_n)=0$. Let
+$\partial_\theta=-v\partial_u+u\partial_v$ be the angle derivative; $D$ maps $\partial_\theta$ to $2\partial_\theta$.
 
-On the arcs where $\Psi(n,\cdot)\equiv0$ the quantity $t\log2+\log|\partial_\theta\Phi(t,x)|$ is preserved along the orbit, and a level
-set of it containing an arc would make $\sin$ definable on an interval in $\R_{\exp}$ with parameters, which Bianconi's
-theorem~\cite{Bianconi97} forbids. Lemma~\ref{lem:strong-branch} then finishes.
+\emph{Step 1 (cells).} Take a cell decomposition, for $t$ on a half-line, compatible with the domain of $\Phi$, the sets
+where $\Phi(t,\cdot)$ and $\Phi(t+1,D\cdot)$ are $C^1$, and the zero sets of $\Psi$ and of $\partial_\theta\Phi$. For each
+$t$ the circle splits into boundedly many points, definable functions of $t$, and open arcs on which $\Psi(t,\cdot)$ and
+$\partial_\theta\Phi(t,\cdot)$ are each identically zero or nowhere zero.
+
+\emph{Step 2 (rigid cases).} If infinitely often $x_n$ is a cell point, or lies on an arc where $\Phi(n,\cdot)$ is
+constant, then $H_n=E(n)$ infinitely often for one of finitely many definable $E$ (the value at a cell point, or at the
+midpoint of the arc), which Lemma~\ref{lem:strong-branch} rules out. So for all large $n$, $x_n$ lies on an arc on which
+$\Psi(n,\cdot)\equiv0$, $\Phi(n,\cdot)$ is $C^1$ and $\partial_\theta\Phi(n,\cdot)\neq0$.
+
+\emph{Step 3 (an invariant).} Applying $\partial_\theta$ to $\Phi(n+1,Dx)=\Phi(n,x)+1/(n+1)$ at $x_n$ gives
+$2\,\partial_\theta\Phi(n+1,x_{n+1})=\partial_\theta\Phi(n,x_n)$, so
+$\Lambda(t,x)=t\log2+\log|\partial_\theta\Phi(t,x)|$ takes one value $\lambda$ at all $(n,x_n)$, $n$ large.
+
+\emph{Step 4 (Bianconi).} The level set $Y_t=\{x:\Lambda(t,x)=\lambda\}$ contains no arc: on such an arc
+$\Phi(t,\cdot)=a\pm e^\lambda2^{-t}\theta$, so the angle $\theta$, and hence $\sin$ on an interval, would be
+$\R_{\exp}$-definable with parameters, which Bianconi's theorem~\cite{Bianconi97} forbids. So $Y_t$ is finite, of size
+bounded uniformly in $t$, and $H_n=\Phi(n,\eta_k(n))$ for one of finitely many definable branches $\eta_k$ and infinitely
+many $n$, which Lemma~\ref{lem:strong-branch} rules out.
 
 \subsection*{Several constants}
 Let $\Phi(t,x)$ be $\R_{\exp}$-definable, with $x$ in the torus $(S^1)^J$, and let $x_n=D^nx_0$, where $D$ acts as above on
 each circle. Define $\Psi$ as above and let $Z^K_t=\{x:\Psi(t+k,D^kx)=0\text{ for }0\le k<K\}$. If $\Phi(n,x_n)=H_n$ for
-all large $n$, then $x_n\in Z^K_n$ for every $K$. This is impossible in each of the following cases.
+all large $n$, then $x_n\in Z^K_n$ for every $K$. We sketch why this is impossible in each of the following cases; the arguments follow
+Steps~1--4 of the second proof above.
 \begin{enumerate}[label=(\alph*)]
 \item The value set of $\Phi(t,\cdot)$ is a definable family of finite sets (by the remark after
   Lemma~\ref{lem:strong-branch}).
@@ -1078,18 +1127,27 @@ continued branch equals the real $\log g_i$ minus $i\pi\varepsilon o_i$.
 
 \emph{Step 2 (a cancelling block).} Suppose that for some choice of signs $\varepsilon_p$ on a block $p_{a+1},\dots,p_b$ of
 consecutive points, $\sum_p\varepsilon_p\,\operatorname{ord}_p g_i=0$ for every $i$. Continue each $\log g_i$ from the
-piece left of the block, passing each point on its chosen side. In a thin neighbourhood of the real segment the
+piece left of the block, passing each point on its chosen side along a half-circle whose radius avoids the countably many
+values $|z-p|$, $z$ a singular point of the continued $\Phi$, and staying in a neighbourhood of the real segment thin
+enough to avoid the non-real zeros of the $g_i$ and to lie in the domain of the holomorphic extension of $T$ from the
+left piece. In a thin neighbourhood of the real segment the
 continuations are holomorphic, and on the piece right of the block they equal the real logarithms again. The continued
 $\Phi$ is holomorphic there, apart from a closed countable set coming from divisions inside $\Phi$. That set does not
 disconnect the neighbourhood, and it avoids the real line. So by the identity theorem $T$ on the right piece is the
 analytic continuation of $T$ on the left piece.
 
-\emph{Step 3 (pigeonhole).} First, $Q\subset P$: $T$ is real-analytic on $J\setminus P$, so the two holomorphic functions
-meeting at a point of $Q\setminus P$ would coincide. Let $S_j$ be the set of nonzero types that occur an odd number of times among the first $j$ points. If
-there are at least $2^s$ cut points, then two of the sets $S_j$ attached to different pieces coincide, say $S_a=S_b$.
-Pass each next point above if its type is not in the current set and below if it is. Then the signed sum over the block
-telescopes to $\sum_{t\in S_b}t-\sum_{t\in S_a}t=0$. By the previous step, $T$ on piece $b$ continues $T$ on piece $a$, so
-the two holomorphic functions agree, a contradiction.
+\emph{Step 3 ($Q\subset P$).} $T$ is real-analytic on $J\setminus P$, so the two holomorphic functions meeting at a point
+of $Q\setminus P$ would coincide.
+
+\emph{Step 4 (pigeonhole).} Order the points of $P$ from left to right. For $j\ge0$ let $S_j$ be the set of nonzero types
+that occur an odd number of times among the first $j$ points. To each of the $|Q|+1$ pieces cut out by $Q$ attach $S_j$,
+where $j$ is the number of points of $P$ to the left of the piece. There are at most $2^s$ such sets, so if
+$|Q|\ge2^s$, two different pieces $a<b$ carry the same set, $S_{j_a}=S_{j_b}$. Cross the points of $P$ between them in
+order: a point of type zero on either side, and a point of nonzero type $t$ above if $t$ is not in the current set $S_j$
+and below if it is. Each crossing then adds or removes $t$ from the running sum $\sum_{t\in S_j}t$, so the signed sum
+over the block telescopes to $\sum_{t\in S_{j_b}}t-\sum_{t\in S_{j_a}}t=0$. By Step~2, $T$ on piece $b$ is the analytic
+continuation of $T$ on piece $a$, so the holomorphic functions attached to the two pieces agree, contradicting the
+hypothesis.
 \end{proof}
 
 \begin{proof}[Proof of Corollary~\ref{cor:C}]
@@ -1097,7 +1155,8 @@ For such $g_i$, the variable $x$ together with the $\exp$, $\sin$ and $\cos$ sub
 polynomial vector field with $x'=1$, and $g_i$ is a polynomial on it. Gabrielov's multiplicity
 estimate~\cite[Thm.~1]{Gabrielov95} bounds the order of every zero of $g_i$ on such a trajectory by a constant that
 depends only on the formula, because this vector field never vanishes. So the number of types $s$ is bounded on every
-window, and Theorem~\ref{thm:C} applied to a window with $2^s$ teeth gives a contradiction.
+window: if every order is at most $K$, the nonzero types take at most $(K+1)^r-1$ values. Theorem~\ref{thm:C} applied
+to a window with $2^s+1$ teeth then gives a contradiction.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:E}]
@@ -1106,7 +1165,9 @@ germs of all nodes of $T$ at a point of any $C_j$ continues analytically along e
 Khovanskii's closure theorem for S-functions~\cite[\S\S2.1--2.2]{Khovanskii95}. It also has a short direct proof by
 induction over the nodes: the germ tuples reached so far form a connected Riemann surface, which is second countable by
 Rad\'o's theorem, and a new $\log G$, $1/G$ or primitive $f(G)$ adds only the countably many points where $G$ vanishes or
-meets the singular set of $f$. Pick $x_j\in C_j\setminus A$; the set $U\setminus A$ is path-connected.
+meets the singular set of $f$. Here the restriction on primitives is used: a primitive of the first kind is
+holomorphic off a countable set of all of $\mathbb C$, wherever $G$ takes its values, and a primitive of the second kind
+is applied to $x\in U$. Pick $x_j\in C_j\setminus A$; the set $U\setminus A$ is path-connected.
 
 \emph{Step 1 (ordering the logarithms).} List the log subterms $L_1,\dots,L_r$ so that the argument $G_k$ of $L_k$ involves
 only $L_1,\dots,L_{k-1}$. A path from $x_a$ to $x_b$ is \emph{$k$-good} if $L_1,\dots,L_k$ end at their real germs. A
@@ -1121,11 +1182,14 @@ purely imaginary.
 
 \emph{Step 3 (the count).} Fix a class of $\sim_{k-1}$ and a base point $x_a$ in it. The shifts of $(k-1)$-good loops at
 $x_a$ form a subgroup $\Lambda\subset\Z$. For $x_b$ in the class, $d(b)=n(\gamma)\bmod\Lambda$ does not depend on $\gamma$,
-and $2d(b)=0$ because $\gamma\bar\gamma^{-1}$ is a loop with shift $2n(\gamma)$. The $2$-torsion of the cyclic group
-$\Z/\Lambda$ has at most two elements, and $d(b)=d(b')$ implies $b\sim_k b'$. So each class of $\sim_{k-1}$ splits into at
+and $2d(b)=0$ because $\gamma\bar\gamma^{-1}$ is a loop with shift $2n(\gamma)$ (the base points are real, so the mirror
+path has the same endpoints). The $2$-torsion of the cyclic group
+$\Z/\Lambda$ has at most two elements, and $d(b)=d(b')$ implies $b\sim_k b'$: a path to $x_b$, a suitable loop at $x_a$ and the
+reverse of a path to $x_{b'}$ concatenate to a $k$-good path. So each class of $\sim_{k-1}$ splits into at
 most two classes of $\sim_k$, and $\sim_r$ has at most $2^r$ classes.
 
-\emph{Step 4 (conclusion).} If $m\ge2^r$, two points $x_a\neq x_b$ are joined by an $r$-good path $\gamma$. All logarithms,
+\emph{Step 4 (conclusion).} If $m\ge2^r$, two of the $m+1>2^r$ points $x_0,\dots,x_m$ lie in the same class of
+$\sim_r$, so some $x_a\neq x_b$ are joined by an $r$-good path $\gamma$. All logarithms,
 hence $T$, return to their real germs, and the germ of $T$ at $x_a$ is $E_a$, which is holomorphic on $U\supset\gamma$. So
 $E_a=E_b$ near $x_b$, and hence on $U$.
 \end{proof}
@@ -1198,7 +1262,7 @@ Over the minimal basis $\{x+y,\ x\bmod y,\ 2^x\}$ with constants, three derived 
 $x^2=2^{2x}\bmod(2^x+x)$~\cite[Thm.~2]{PSS}, $2xy=(x+y)^2\bmod(x^2+y^2)$ for $x\neq y$, and $x-y=(x+K)\bmod(y+K)$ under
 side conditions, together with a power trick for $(2^{2u}+1)^u$. The resulting term for the numerator $\stir{n+1}2$ and the
 denominator $n!$ of $H_n$ has $85$ distinct subterms and $35{,}551$ symbols as a tree; the final division lies outside the basis,
-which only outputs natural numbers. No modulus is ever $0$, so the convention for $x\bmod0$ does not matter. The term of Proposition~\ref{prop:integer-term} is proved in Lean for every $n$; this term
+which only outputs natural numbers. No modulus is ever $0$, so the convention for $x\bmod0$ does not matter. This term
 was checked by literal evaluation for $n\le2$ and gadget by gadget beyond that.
 
 Over $\R$ the gadgets for $x^2$, $2xy$ and $x-y$ are plain arithmetic, so this route gives no real
