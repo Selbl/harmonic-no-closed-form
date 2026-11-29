@@ -404,6 +404,8 @@ For $x$ not a half-integer let
 \[
   \saw{x} = x-\operatorname{round}(x) = \tfrac1\pi\arctan(\tan\pi x)\in(-\tfrac12,\tfrac12).
 \]
+Here $\arctan$ takes values in $(-\frac\pi2,\frac\pi2)$, so $\arctan\circ\tan$ does not cancel
+(Remark~\ref{rem:arctan-form}).
 
 \begin{theorem}\label{thm:arctan}
 For every integer $n\ge1$, with
@@ -418,14 +420,24 @@ we have $F=4^n n!$, $Y\equiv\binom{B+n}{n}\pmod{T_2}$, and
 \[
   H_n=\frac{B}{F}\,\Big\langle\frac{F(Y-1)}{B^2}\Big\rangle .
 \]
-Written out with $\pi$ folded into $F$ (put $g=\pi^2/\arctan\tan\big(\pi(T+1)^M/T^{n+1}\big)$ and $F'=g-\arctan\tan g=\pi F$):
+Written out with $\saw x=\frac1\pi\arctan(\tan\pi x)$, the formula has 205 symbols and four sawtooths
+(Remark~\ref{rem:arctan-form}).
+\end{theorem}
+
+\begin{remark}[the formula with $\arctan$]\label{rem:arctan-form}
+In $\arctan(\tan y)$ the two functions do not cancel. Here $\arctan$ is the real inverse tangent, with values in
+$(-\frac\pi2,\frac\pi2)$, so $\arctan(\tan y)=y-\pi\operatorname{round}(y/\pi)$: it equals $y$ only for
+$|y|<\frac\pi2$ and is a sawtooth of period $\pi$ in general. That is the whole point: the arguments in
+Theorem~\ref{thm:arctan} are huge, and $\arctan\circ\tan$ extracts their tiny distance to the nearest multiple of $\pi$.
+Written out in this form, with $\pi$ folded into $F$ (put $g=\pi^2/\arctan\tan\big(\pi(T+1)^M/T^{n+1}\big)$ and
+$F'=g-\arctan\tan g=\pi F$),
 \[
   H_n=\frac{16^{n^2}}{F'}\,\arctan\tan\!\Big(\frac{F'\,\big(A-\tfrac1\pi\arctan\tan(\pi A)-1\big)}{256^{n^2}}\Big).
 \]
 Fully expanded, this expression has 205 symbols when every number, variable, operation and function counts as one symbol
 and nothing is abbreviated, with $T^{n+1}$ written as $16^{n^3(n+1)}$ and $T_2^n$ as $64^{n^4}$ (197 if each of the
-eight occurrences of $\arctan\tan(\cdot)$ counts as one symbol). It uses four sawtooths.
-\end{theorem}
+eight occurrences of $\arctan\tan(\cdot)$ counts as one symbol).
+\end{remark}
 
 \emph{Proof idea} (Appendix~\ref{app:sharp}). The first sawtooth reads the base-$T$ digit $\binom Mn$ of $(T+1)^M$, and
 since $T=4^nM^n$, the second rounds $T/\binom Mn$ to $4^nn!$. The third reads $\binom{B+n}{n}$ from $(T_2+1)^{B+n}$. By
